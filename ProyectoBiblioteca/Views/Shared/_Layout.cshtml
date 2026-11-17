@@ -1,40 +1,52 @@
-﻿<!DOCTYPE html>
-<html>
+@{
+    string ctrl = (ViewContext.RouteData.Values["controller"] ?? "").ToString();
+    string act = (ViewContext.RouteData.Values["action"] ?? "").ToString();
+    Func<string, string, string> activo = (c, a) =>
+        (string.Equals(ctrl, c, StringComparison.OrdinalIgnoreCase) &&
+         string.Equals(act, a, StringComparison.OrdinalIgnoreCase)) ? "active" : "";
+}
+<!DOCTYPE html>
+<html lang="es">
 <head>
-<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@ViewBag.Title - Mi aplicación ASP.NET</title>
-    @Styles.Render("~/Content/css")
-    @Scripts.Render("~/bundles/modernizr")
+    <title>@ViewBag.Title - Biblioteca del Cielo</title>
+    <link href="@Url.Content("~/Content/master.css")" rel="stylesheet" type="text/css" />
 </head>
 <body>
-    <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-dark">
-        <div class="container">
-            @Html.ActionLink("Nombre de la aplicación", "Index", "Home", new { area = "" }, new { @class = "navbar-brand" })
-            <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" title="Alternar navegación" aria-controls="navbarSupportedContent"
-                    aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse d-sm-inline-flex justify-content-between">
-                <ul class="navbar-nav flex-grow-1">
-                    <li>@Html.ActionLink("Inicio", "Index", "Home", new { area = "" }, new { @class = "nav-link" })</li>
-                    <li>@Html.ActionLink("Acerca de", "About", "Home", new { area = "" }, new { @class = "nav-link" })</li>
-                    <li>@Html.ActionLink("Contacto", "Contact", "Home", new { area = "" }, new { @class = "nav-link" })</li>
-                </ul>
+    <div style="display: flex; width: 100vw; height: 100vh; overflow: hidden;">
+
+        <!-- MENÚ LATERAL -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                ☁️ BIBLIOTECA ADMIN
             </div>
-        </div>
-    </nav>
-    <div class="container body-content">
-        @RenderBody()
-        <hr />
-        <footer>
-            <p>&copy; @DateTime.Now.Year - Mi aplicación ASP.NET</p>
-        </footer>
+            <ul class="sidebar-menu">
+                <li><a href="@Url.Action("Index", "Libros")" class="@activo("Libros", "Index")">📚 Inventario y Stock</a></li>
+                <li><a href="@Url.Action("Crear", "Usuarios")" class="@activo("Usuarios", "Crear")">👤 Registrar Usuario</a></li>
+                <li><a href="@Url.Action("Index", "Usuarios")" class="@activo("Usuarios", "Index")">📋 Ver Usuarios</a></li>
+                <li><a href="@Url.Action("Crear", "Libros")" class="@activo("Libros", "Crear")">➕ Agregar Libro</a></li>
+            </ul>
+        </aside>
+
+        <!-- CONTENIDO PRINCIPAL -->
+        <main class="main-content">
+            <header class="top-header">
+                <h2>@ViewBag.Title</h2>
+                <div class="admin-badge">Jefe de Biblioteca (Admin)</div>
+            </header>
+
+            @RenderBody()
+        </main>
+
     </div>
 
-    @Scripts.Render("~/bundles/jquery")
-    @Scripts.Render("~/bundles/bootstrap")
-    @RenderSection("scripts", required: false)
+    @if (TempData["Ok"] != null)
+    {
+        <script>alert('@Html.Raw(HttpUtility.JavaScriptStringEncode(TempData["Ok"].ToString()))');</script>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <script>alert('@Html.Raw(HttpUtility.JavaScriptStringEncode(TempData["Error"].ToString()))');</script>
+    }
 </body>
 </html>

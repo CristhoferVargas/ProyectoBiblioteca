@@ -1,0 +1,33 @@
+@model ProyectoBiblioteca.Models.UsuarioModel
+@{
+    ViewBag.Title = "Gestión: Registrar Nuevo Usuario";
+}
+
+<section class="view-section activo">
+    <div class="form-container">
+        <h3 style="margin-bottom: 15px; color: #2B7BB9;">Formulario de Registro de Usuario</h3>
+
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true, "", new { style = "color: #E74C3C;" })
+
+            <div class="form-group">
+                @Html.LabelFor(m => m.Nombre)
+                @Html.TextBoxFor(m => m.Nombre, new { @class = "form-control", placeholder = "Ej. Steven Navarro" })
+                @Html.ValidationMessageFor(m => m.Nombre, "", new { style = "color: #E74C3C;" })
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(m => m.NumeroTarjeta)
+                @Html.TextBoxFor(m => m.NumeroTarjeta, new { @class = "form-control", placeholder = "Ej. Lector_007" })
+                @Html.ValidationMessageFor(m => m.NumeroTarjeta, "", new { style = "color: #E74C3C;" })
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(m => m.Correo)
+                @Html.TextBoxFor(m => m.Correo, new { @class = "form-control", type = "email", placeholder = "correo@ejemplo.com" })
+                @Html.ValidationMessageFor(m => m.Correo, "", new { style = "color: #E74C3C;" })
+            </div>
+            <button type="submit" class="btn-accion">Guardar Usuario</button>
+        }
+    </div>
+</section>

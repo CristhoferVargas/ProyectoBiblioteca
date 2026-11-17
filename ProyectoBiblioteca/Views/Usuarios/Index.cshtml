@@ -1,0 +1,38 @@
+@model IEnumerable<ProyectoBiblioteca.Models.UsuarioModel>
+@{
+    ViewBag.Title = "Directorio: Usuarios Registrados";
+}
+
+<section class="view-section activo">
+    <h3 style="margin-bottom: 15px; color: #2B7BB9;">Directorio de Lectores</h3>
+    <table class="tabla-usuarios">
+        <thead>
+            <tr>
+                <th>No. Tarjeta</th>
+                <th>Nombre</th>
+                <th>Correo</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var u in Model)
+            {
+                <tr>
+                    <td>@u.NumeroTarjeta</td>
+                    <td>@u.Nombre</td>
+                    <td>@u.Correo</td>
+                    <td>
+                        @if (u.Estado == "Nuevo Usuario")
+                        {
+                            <span class="badge-nuevo">Nuevo Usuario</span>
+                        }
+                        else
+                        {
+                            <text>@u.Estado</text>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</section>

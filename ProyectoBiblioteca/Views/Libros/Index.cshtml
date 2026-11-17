@@ -1,0 +1,31 @@
+@model IEnumerable<ProyectoBiblioteca.Models.LibroModel>
+@{
+    ViewBag.Title = "Panel de Control: Inventario de Libros";
+}
+
+<section class="view-section activo">
+    <div class="grid-cards">
+        @foreach (var libro in Model)
+        {
+            <div class="card">
+                <h3>@libro.Titulo</h3>
+                <p>Autor: @libro.Autor</p>
+                <div class="stock-cloud">
+                    @if (libro.Stock > 0)
+                    {
+                        <text>Quedan <span>@libro.Stock</span> copias</text>
+                    }
+                    else
+                    {
+                        <span style="color: #E74C3C;">Agotado</span>
+                    }
+                </div>
+                @using (Html.BeginForm("Prestar", "Libros", new { id = libro.Id }, FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn-accion">Registrar Préstamo / Venta</button>
+                }
+            </div>
+        }
+    </div>
+</section>

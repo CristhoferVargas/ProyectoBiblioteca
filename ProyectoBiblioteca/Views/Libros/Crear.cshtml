@@ -1,0 +1,33 @@
+@model ProyectoBiblioteca.Models.LibroModel
+@{
+    ViewBag.Title = "Inventario: Añadir Nuevo Libro";
+}
+
+<section class="view-section activo">
+    <div class="form-container">
+        <h3 style="margin-bottom: 15px; color: #2B7BB9;">Añadir Libro al Inventario</h3>
+
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true, "", new { style = "color: #E74C3C;" })
+
+            <div class="form-group">
+                @Html.LabelFor(m => m.Titulo)
+                @Html.TextBoxFor(m => m.Titulo, new { @class = "form-control", placeholder = "Título..." })
+                @Html.ValidationMessageFor(m => m.Titulo, "", new { style = "color: #E74C3C;" })
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(m => m.Autor)
+                @Html.TextBoxFor(m => m.Autor, new { @class = "form-control", placeholder = "Autor..." })
+                @Html.ValidationMessageFor(m => m.Autor, "", new { style = "color: #E74C3C;" })
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(m => m.Stock)
+                @Html.TextBoxFor(m => m.Stock, new { @class = "form-control", type = "number" })
+                @Html.ValidationMessageFor(m => m.Stock, "", new { style = "color: #E74C3C;" })
+            </div>
+            <button type="submit" class="btn-accion">Registrar Libro</button>
+        }
+    </div>
+</section>
