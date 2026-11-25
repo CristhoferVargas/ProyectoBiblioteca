@@ -184,6 +184,7 @@
     <Content Include="Views\Libros\Editar.cshtml" />
     <Content Include="Views\Libros\Index.cshtml" />
     <Content Include="Views\Usuarios\Crear.cshtml" />
+    <Content Include="Views\Usuarios\Editar.cshtml" />
     <Content Include="Views\Usuarios\Index.cshtml" />
   </ItemGroup>
   <ItemGroup>

@@ -12,20 +12,26 @@
             @Html.AntiForgeryToken()
             @Html.ValidationSummary(true, "", new { style = "color: #E74C3C;" })
 
+
             <div class="form-group">
                 @Html.LabelFor(m => m.Nombre)
                 @Html.TextBoxFor(m => m.Nombre, new { @class = "form-control", placeholder = "Ej. Steven Navarro" })
                 @Html.ValidationMessageFor(m => m.Nombre, "", new { style = "color: #E74C3C;" })
             </div>
             <div class="form-group">
-                @Html.LabelFor(m => m.NumeroTarjeta)
-                @Html.TextBoxFor(m => m.NumeroTarjeta, new { @class = "form-control", placeholder = "Ej. Lector_007" })
-                @Html.ValidationMessageFor(m => m.NumeroTarjeta, "", new { style = "color: #E74C3C;" })
+                @Html.LabelFor(m => m.Cedula)
+                @Html.TextBoxFor(m => m.Cedula, new { @class = "form-control", placeholder = "Ej. 101110111" })
+                @Html.ValidationMessageFor(m => m.Cedula, "", new { style = "color: #E74C3C;" })
             </div>
             <div class="form-group">
                 @Html.LabelFor(m => m.Correo)
                 @Html.TextBoxFor(m => m.Correo, new { @class = "form-control", type = "email", placeholder = "correo@ejemplo.com" })
                 @Html.ValidationMessageFor(m => m.Correo, "", new { style = "color: #E74C3C;" })
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(m => m.TipoUsuario)
+                @Html.DropDownListFor(m => m.TipoUsuario, (SelectList)ViewBag.TiposUsuario, "Seleccione el tipo", new { @class = "form-control" })
+                @Html.ValidationMessageFor(m => m.TipoUsuario, "", new { style = "color: #E74C3C;" })
             </div>
             <button type="submit" class="btn-accion">Guardar Usuario</button>
         }

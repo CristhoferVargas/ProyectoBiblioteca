@@ -8,19 +8,22 @@
     <table class="tabla-usuarios">
         <thead>
             <tr>
-                <th>No. Tarjeta</th>
+                <th>Cedula</th>
                 <th>Nombre</th>
                 <th>Correo</th>
+                <th>Tipo</th>
                 <th>Estado</th>
+                <th>Acciones</th>
             </tr>
         </thead>
         <tbody>
             @foreach (var u in Model)
             {
                 <tr>
-                    <td>@u.NumeroTarjeta</td>
+                    <td>@u.Cedula</td>
                     <td>@u.Nombre</td>
                     <td>@u.Correo</td>
+                    <td>@u.TipoUsuario</td>
                     <td>
                         @if (u.Estado == "Nuevo Usuario")
                         {
@@ -29,6 +32,14 @@
                         else
                         {
                             <text>@u.Estado</text>
+                        }
+                    </td>
+                    <td>
+                        @Html.ActionLink("Editar", "Editar", "Usuarios", new { id = u.Id }, new { @class = "btn-accion btn-accion-tabla" })
+                        @using (Html.BeginForm("Eliminar", "Usuarios", new { id = u.Id }, FormMethod.Post, new { onsubmit = "return confirm('¿Seguro que desea eliminar este usuario?');" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn-accion btn-accion-tabla">Eliminar</button>
                         }
                     </td>
                 </tr>

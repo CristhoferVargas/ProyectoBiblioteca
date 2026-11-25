@@ -19,8 +19,8 @@ namespace ProyectoBiblioteca.Data
 
         private static readonly List<UsuarioModel> _usuarios = new List<UsuarioModel>
         {
-            new UsuarioModel { NumeroTarjeta = "Cinnamoroll_99", Nombre = "María Gómez",  Correo = "maria@mail.com",  Estado = "Nuevo Usuario" },
-            new UsuarioModel { NumeroTarjeta = "Reader_12",      Nombre = "Carlos Pérez", Correo = "carlos@mail.com", Estado = "Regular" }
+            new UsuarioModel { Id = 1, Cedula = "101110111", Nombre = "María Gómez",  Correo = "maria@mail.com",  TipoUsuario = "Estudiante", Estado = "Nuevo Usuario" },
+            new UsuarioModel { Id = 2, Cedula = "202220222", Nombre = "Carlos Pérez", Correo = "carlos@mail.com", TipoUsuario = "Profesor", Estado = "Regular" }
         };
 
         // ---------- LIBROS ----------
@@ -101,17 +101,69 @@ namespace ProyectoBiblioteca.Data
             lock (_candado) { return _usuarios.ToList(); }
         }
 
-        // Devuelve false si ya existe un usuario con ese número de tarjeta.
+        // Código elaborado con apoyo de IA generativa (ChatGPT/OpenAI) y adaptado
+        // al modelo de usuario solicitado y al repositorio en memoria existente.
+        // Devuelve false si ya existe un usuario con esa cédula.
         public static bool AgregarUsuario(UsuarioModel usuario)
         {
             lock (_candado)
             {
-                bool existe = _usuarios.Any(u =>
-                    string.Equals(u.NumeroTarjeta, usuario.NumeroTarjeta, StringComparison.OrdinalIgnoreCase));
+                bool existe = _usuarios.Any(u => string.Equals(u.Cedula, usuario.Cedula, StringComparison.OrdinalIgnoreCase));
                 if (existe) return false;
 
+                usuario.Id = _usuarios.Count == 0 ? 1 : _usuarios.Max(u => u.Id) + 1;
                 usuario.Estado = "Nuevo Usuario";
                 _usuarios.Add(usuario);
+                return true;
+            }
+        }
+
+        public static UsuarioModel ObtenerUsuario(int id)
+        {
+            lock (_candado)
+            {
+                var usuario = _usuarios.FirstOrDefault(u => u.Id == id);
+                if (usuario == null) return null;
+
+                return new UsuarioModel
+                {
+                    Id = usuario.Id,
+                    Nombre = usuario.Nombre,
+                    Cedula = usuario.Cedula,
+                    Correo = usuario.Correo,
+                    TipoUsuario = usuario.TipoUsuario,
+                    Estado = usuario.Estado
+                };
+            }
+        }
+
+        public static bool ActualizarUsuario(UsuarioModel usuarioActualizado)
+        {
+            lock (_candado)
+            {
+                var usuario = _usuarios.FirstOrDefault(u => u.Id == usuarioActualizado.Id);
+                if (usuario == null) return false;
+
+                bool cedulaDuplicada = _usuarios.Any(u => u.Id != usuarioActualizado.Id &&
+                    string.Equals(u.Cedula, usuarioActualizado.Cedula, StringComparison.OrdinalIgnoreCase));
+                if (cedulaDuplicada) return false;
+
+                usuario.Nombre = usuarioActualizado.Nombre;
+                usuario.Cedula = usuarioActualizado.Cedula;
+                usuario.Correo = usuarioActualizado.Correo;
+                usuario.TipoUsuario = usuarioActualizado.TipoUsuario;
+                return true;
+            }
+        }
+
+        public static bool EliminarUsuario(int id)
+        {
+            lock (_candado)
+            {
+                var usuario = _usuarios.FirstOrDefault(u => u.Id == id);
+                if (usuario == null) return false;
+
+                _usuarios.Remove(usuario);
                 return true;
             }
         }

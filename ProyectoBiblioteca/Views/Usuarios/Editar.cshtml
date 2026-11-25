@@ -1,0 +1,40 @@
+@model ProyectoBiblioteca.Models.UsuarioModel
+@{
+    ViewBag.Title = "Editar Usuario";
+}
+
+<section class="view-section activo">
+    <div class="form-container">
+        <h3 style="margin-bottom: 15px; color: #2B7BB9;">Editar usuario</h3>
+
+        @using (Html.BeginForm("Editar", "Usuarios", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.Id)
+            @Html.ValidationSummary(true, "", new { style = "color: #E74C3C;" })
+
+            <div class="form-group">
+                @Html.LabelFor(m => m.Nombre)
+                @Html.TextBoxFor(m => m.Nombre, new { @class = "form-control", placeholder = "Nombre completo" })
+                @Html.ValidationMessageFor(m => m.Nombre, "", new { style = "color: #E74C3C;" })
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(m => m.Cedula)
+                @Html.TextBoxFor(m => m.Cedula, new { @class = "form-control", placeholder = "Número de cedula" })
+                @Html.ValidationMessageFor(m => m.Cedula, "", new { style = "color: #E74C3C;" })
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(m => m.Correo)
+                @Html.TextBoxFor(m => m.Correo, new { @class = "form-control", type = "email", placeholder = "correo@ejemplo.com" })
+                @Html.ValidationMessageFor(m => m.Correo, "", new { style = "color: #E74C3C;" })
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(m => m.TipoUsuario)
+                @Html.DropDownListFor(m => m.TipoUsuario, (SelectList)ViewBag.TiposUsuario, "Seleccione el tipo", new { @class = "form-control" })
+                @Html.ValidationMessageFor(m => m.TipoUsuario, "", new { style = "color: #E74C3C;" })
+            </div>
+            <button type="submit" class="btn-accion">Guardar cambios</button>
+            @Html.ActionLink("Cancelar", "Index", "Usuarios", null, new { @class = "btn-accion" })
+        }
+    </div>
+</section>
