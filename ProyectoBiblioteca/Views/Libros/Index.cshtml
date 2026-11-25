@@ -20,11 +20,19 @@
                         <span style="color: #E74C3C;">Agotado</span>
                     }
                 </div>
-                @using (Html.BeginForm("Prestar", "Libros", new { id = libro.Id }, FormMethod.Post))
-                {
-                    @Html.AntiForgeryToken()
-                    <button type="submit" class="btn-accion">Registrar Préstamo / Venta</button>
-                }
+                <div class="acciones-libro">
+                    @Html.ActionLink("Editar", "Editar", "Libros", new { id = libro.Id }, new { @class = "btn-accion" })
+                    @using (Html.BeginForm("Eliminar", "Libros", new { id = libro.Id }, FormMethod.Post, new { onsubmit = "return confirm('¿Seguro que desea eliminar este libro?');" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn-accion">Eliminar</button>
+                    }
+                    @using (Html.BeginForm("Prestar", "Libros", new { id = libro.Id }, FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn-accion">Registrar Prestamo / Venta</button>
+                    }
+                </div>
             </div>
         }
     </div>

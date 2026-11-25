@@ -135,7 +135,7 @@ body {
 
     .card h3 {
         font-size: 1rem;
-        margin-bottom: 5px;
+        margin-bottom: 10px;
     }
 
     .card p {
@@ -167,9 +167,25 @@ body {
     transition: background 0.2s;
 }
 
-    .btn-accion:hover {
-        background-color: var(--azul-oscuro);
+.acciones-libro {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+    .acciones-libro form {
+        margin: 0;
     }
+
+    .acciones-libro .btn-accion {
+        display: block;
+        text-align: center;
+        text-decoration: none;
+    }
+
+.btn-accion:hover {
+    background-color: var(--azul-oscuro);
+}
 
 /* FORMULARIOS Y TABLAS */
 .form-container {

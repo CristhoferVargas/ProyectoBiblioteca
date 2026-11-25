@@ -38,6 +38,51 @@ namespace ProyectoBiblioteca.Data
             }
         }
 
+        // Código elaborado con apoyo de IA generativa (ChatGPT/OpenAI) y adaptado
+        // al repositorio en memoria y al modelo LibroModel existente.
+        public static LibroModel ObtenerLibro(int id)
+        {
+            lock (_candado)
+            {
+                var libro = _libros.FirstOrDefault(l => l.Id == id);
+                if (libro == null) return null;
+
+                return new LibroModel
+                {
+                    Id = libro.Id,
+                    Titulo = libro.Titulo,
+                    Autor = libro.Autor,
+                    Stock = libro.Stock
+                };
+            }
+        }
+
+        public static bool ActualizarLibro(LibroModel libroActualizado)
+        {
+            lock (_candado)
+            {
+                var libro = _libros.FirstOrDefault(l => l.Id == libroActualizado.Id);
+                if (libro == null) return false;
+
+                libro.Titulo = libroActualizado.Titulo;
+                libro.Autor = libroActualizado.Autor;
+                libro.Stock = libroActualizado.Stock;
+                return true;
+            }
+        }
+
+        public static bool EliminarLibro(int id)
+        {
+            lock (_candado)
+            {
+                var libro = _libros.FirstOrDefault(l => l.Id == id);
+                if (libro == null) return false;
+
+                _libros.Remove(libro);
+                return true;
+            }
+        }
+
         // Resta una copia. Devuelve false si el libro no existe o ya no quedan copias.
         public static bool Prestar(int id)
         {

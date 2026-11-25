@@ -1,0 +1,35 @@
+@model ProyectoBiblioteca.Models.LibroModel
+@{
+    ViewBag.Title = "Editar Libro";
+}
+
+<section class="view-section activo">
+    <div class="form-container">
+        <h3 style="margin-bottom: 15px; color: #2B7BB9;">Editar libro</h3>
+
+        @using (Html.BeginForm("Editar", "Libros", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.Id)
+            @Html.ValidationSummary(true, "", new { style = "color: #E74C3C;" })
+
+            <div class="form-group">
+                @Html.LabelFor(m => m.Titulo)
+                @Html.TextBoxFor(m => m.Titulo, new { @class = "form-control", placeholder = "Título..." })
+                @Html.ValidationMessageFor(m => m.Titulo, "", new { style = "color: #E74C3C;" })
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(m => m.Autor)
+                @Html.TextBoxFor(m => m.Autor, new { @class = "form-control", placeholder = "Autor..." })
+                @Html.ValidationMessageFor(m => m.Autor, "", new { style = "color: #E74C3C;" })
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(m => m.Stock)
+                @Html.TextBoxFor(m => m.Stock, new { @class = "form-control", type = "number" })
+                @Html.ValidationMessageFor(m => m.Stock, "", new { style = "color: #E74C3C;" })
+            </div>
+            <button type="submit" class="btn-accion">Guardar cambios</button>
+            @Html.ActionLink("Cancelar", "Index", "Libros", null, new { @class = "btn-accion" })
+        }
+    </div>
+</section>
