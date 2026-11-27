@@ -1,84 +1,62 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using ProyectoBiblioteca.Models;
 
 namespace ProyectoBiblioteca.Data
 {
-    // Datos en memoria (se reinician al reiniciar la aplicación).
-    // Más adelante se puede reemplazar por SQL Server sin tocar los controladores.
+    // Acceso a datos con Entity Framework y SQL Server LocalDB.
     public static class BibliotecaRepositorio
     {
-        private static readonly object _candado = new object();
-
-        private static readonly List<LibroModel> _libros = new List<LibroModel>
-        {
-            new LibroModel { Id = 1, Titulo = "El Principito",    Autor = "Antoine de Saint-Exupéry", Stock = 5 },
-            new LibroModel { Id = 2, Titulo = "Cuentos Mágicos",  Autor = "Sanrio Team",              Stock = 3 }
-        };
-
-        private static readonly List<UsuarioModel> _usuarios = new List<UsuarioModel>
-        {
-            new UsuarioModel { Id = 1, Cedula = "101110111", Nombre = "María Gómez",  Correo = "maria@mail.com",  TipoUsuario = "Estudiante", Estado = "Nuevo Usuario" },
-            new UsuarioModel { Id = 2, Cedula = "202220222", Nombre = "Carlos Pérez", Correo = "carlos@mail.com", TipoUsuario = "Profesor", Estado = "Regular" }
-        };
-
         // ---------- LIBROS ----------
         public static List<LibroModel> ListarLibros()
         {
-            lock (_candado) { return _libros.ToList(); }
+            using (var db = new BibliotecaContext())
+                return db.Libros.OrderBy(l => l.Titulo).ToList();
         }
 
         public static void AgregarLibro(LibroModel libro)
         {
-            lock (_candado)
+            using (var db = new BibliotecaContext())
             {
-                libro.Id = _libros.Count == 0 ? 1 : _libros.Max(l => l.Id) + 1;
-                _libros.Add(libro);
+                db.Libros.Add(libro);
+                db.SaveChanges();
             }
         }
 
         // Código elaborado con apoyo de IA generativa (ChatGPT/OpenAI) y adaptado
-        // al repositorio en memoria y al modelo LibroModel existente.
+        // al contexto Entity Framework y al modelo LibroModel existente.
         public static LibroModel ObtenerLibro(int id)
         {
-            lock (_candado)
+            using (var db = new BibliotecaContext())
             {
-                var libro = _libros.FirstOrDefault(l => l.Id == id);
-                if (libro == null) return null;
-
-                return new LibroModel
-                {
-                    Id = libro.Id,
-                    Titulo = libro.Titulo,
-                    Autor = libro.Autor,
-                    Stock = libro.Stock
-                };
+                return db.Libros.FirstOrDefault(l => l.Id == id);
             }
         }
 
         public static bool ActualizarLibro(LibroModel libroActualizado)
         {
-            lock (_candado)
+            using (var db = new BibliotecaContext())
             {
-                var libro = _libros.FirstOrDefault(l => l.Id == libroActualizado.Id);
+                var libro = db.Libros.FirstOrDefault(l => l.Id == libroActualizado.Id);
                 if (libro == null) return false;
 
                 libro.Titulo = libroActualizado.Titulo;
                 libro.Autor = libroActualizado.Autor;
                 libro.Stock = libroActualizado.Stock;
+                db.SaveChanges();
                 return true;
             }
         }
 
         public static bool EliminarLibro(int id)
         {
-            lock (_candado)
+            using (var db = new BibliotecaContext())
             {
-                var libro = _libros.FirstOrDefault(l => l.Id == id);
+                var libro = db.Libros.FirstOrDefault(l => l.Id == id);
                 if (libro == null) return false;
 
-                _libros.Remove(libro);
+                db.Libros.Remove(libro);
+                db.SaveChanges();
                 return true;
             }
         }
@@ -86,11 +64,12 @@ namespace ProyectoBiblioteca.Data
         // Resta una copia. Devuelve false si el libro no existe o ya no quedan copias.
         public static bool Prestar(int id)
         {
-            lock (_candado)
+            using (var db = new BibliotecaContext())
             {
-                var libro = _libros.FirstOrDefault(l => l.Id == id);
+                var libro = db.Libros.FirstOrDefault(l => l.Id == id);
                 if (libro == null || libro.Stock <= 0) return false;
                 libro.Stock--;
+                db.SaveChanges();
                 return true;
             }
         }
@@ -98,72 +77,63 @@ namespace ProyectoBiblioteca.Data
         // ---------- USUARIOS ----------
         public static List<UsuarioModel> ListarUsuarios()
         {
-            lock (_candado) { return _usuarios.ToList(); }
+            using (var db = new BibliotecaContext())
+                return db.Usuarios.OrderBy(u => u.Nombre).ToList();
         }
 
         // Código elaborado con apoyo de IA generativa (ChatGPT/OpenAI) y adaptado
-        // al modelo de usuario solicitado y al repositorio en memoria existente.
+        // al contexto Entity Framework y al modelo de usuario solicitado.
         // Devuelve false si ya existe un usuario con esa cédula.
         public static bool AgregarUsuario(UsuarioModel usuario)
         {
-            lock (_candado)
+            using (var db = new BibliotecaContext())
             {
-                bool existe = _usuarios.Any(u => string.Equals(u.Cedula, usuario.Cedula, StringComparison.OrdinalIgnoreCase));
+                bool existe = db.Usuarios.Any(u => u.Cedula == usuario.Cedula);
                 if (existe) return false;
 
-                usuario.Id = _usuarios.Count == 0 ? 1 : _usuarios.Max(u => u.Id) + 1;
                 usuario.Estado = "Nuevo Usuario";
-                _usuarios.Add(usuario);
+                db.Usuarios.Add(usuario);
+                db.SaveChanges();
                 return true;
             }
         }
 
         public static UsuarioModel ObtenerUsuario(int id)
         {
-            lock (_candado)
+            using (var db = new BibliotecaContext())
             {
-                var usuario = _usuarios.FirstOrDefault(u => u.Id == id);
-                if (usuario == null) return null;
-
-                return new UsuarioModel
-                {
-                    Id = usuario.Id,
-                    Nombre = usuario.Nombre,
-                    Cedula = usuario.Cedula,
-                    Correo = usuario.Correo,
-                    TipoUsuario = usuario.TipoUsuario,
-                    Estado = usuario.Estado
-                };
+                return db.Usuarios.FirstOrDefault(u => u.Id == id);
             }
         }
 
         public static bool ActualizarUsuario(UsuarioModel usuarioActualizado)
         {
-            lock (_candado)
+            using (var db = new BibliotecaContext())
             {
-                var usuario = _usuarios.FirstOrDefault(u => u.Id == usuarioActualizado.Id);
+                var usuario = db.Usuarios.FirstOrDefault(u => u.Id == usuarioActualizado.Id);
                 if (usuario == null) return false;
 
-                bool cedulaDuplicada = _usuarios.Any(u => u.Id != usuarioActualizado.Id &&
-                    string.Equals(u.Cedula, usuarioActualizado.Cedula, StringComparison.OrdinalIgnoreCase));
+                bool cedulaDuplicada = db.Usuarios.Any(u => u.Id != usuarioActualizado.Id && u.Cedula == usuarioActualizado.Cedula);
                 if (cedulaDuplicada) return false;
 
                 usuario.Nombre = usuarioActualizado.Nombre;
                 usuario.Cedula = usuarioActualizado.Cedula;
                 usuario.Correo = usuarioActualizado.Correo;
                 usuario.TipoUsuario = usuarioActualizado.TipoUsuario;
+                db.SaveChanges();
                 return true;
             }
         }
 
         public static bool EliminarUsuario(int id)
         {
-            lock (_candado)
+            using (var db = new BibliotecaContext())
             {
-                var usuario = _usuarios.FirstOrDefault(u => u.Id == id);
+                var usuario = db.Usuarios.FirstOrDefault(u => u.Id == id);
                 if (usuario == null) return false;
 
-                _usuarios.Remove(usuario);
+                db.Usuarios.Remove(usuario);
+                db.SaveChanges();
                 return true;
             }
         }

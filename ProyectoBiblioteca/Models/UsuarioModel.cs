@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ProyectoBiblioteca.Models
 {
@@ -13,7 +14,8 @@ namespace ProyectoBiblioteca.Models
 
         [Required(ErrorMessage = "Ingrese el número de cédula")]
         [StringLength(30)]
-        [Display(Name = "Cedula")]
+        [Index("IX_Usuarios_Cedula", IsUnique = true)]
+        [Display(Name = "Cédula")]
         public string Cedula { get; set; }
 
         [Required(ErrorMessage = "Ingrese el correo electrónico")]
