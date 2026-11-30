@@ -1,4 +1,5 @@
 @model IEnumerable<ProyectoBiblioteca.Models.LibroModel>
+@* Código elaborado con apoyo de IA generativa (ChatGPT/OpenAI) y adaptado para ocultar acciones según el rol. *@
 @{
     ViewBag.Title = "Panel de Control: Inventario de Libros";
 }
@@ -21,17 +22,18 @@
                     }
                 </div>
                 <div class="acciones-libro">
-                    @Html.ActionLink("Editar", "Editar", "Libros", new { id = libro.Id }, new { @class = "btn-accion" })
-                    @using (Html.BeginForm("Eliminar", "Libros", new { id = libro.Id }, FormMethod.Post, new { onsubmit = "return confirm('¿Seguro que desea eliminar este libro?');" }))
+                    @if (User.IsInRole("Admin"))
                     {
-                        @Html.AntiForgeryToken()
-                        <button type="submit" class="btn-accion">Eliminar</button>
+                        @Html.ActionLink("Editar", "Editar", "Libros", new { id = libro.Id }, new { @class = "btn-accion" })
+                        <form action="@Url.Action("Eliminar", "Libros", new { id = libro.Id })" method="post" onsubmit="return confirm('¿Seguro que desea eliminar este libro?');">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn-accion">Eliminar</button>
+                        </form>
                     }
-                    @using (Html.BeginForm("Prestar", "Libros", new { id = libro.Id }, FormMethod.Post))
-                    {
+                    <form action="@Url.Action("Prestar", "Libros", new { id = libro.Id })" method="post">
                         @Html.AntiForgeryToken()
-                        <button type="submit" class="btn-accion">Registrar Prestamo / Venta</button>
-                    }
+                        <button type="submit" class="btn-accion">Registrar préstamo</button>
+                    </form>
                 </div>
             </div>
         }

@@ -127,14 +127,21 @@
     <Compile Include="App_Start\FilterConfig.cs" />
     <Compile Include="App_Start\RouteConfig.cs" />
     <Compile Include="Controllers\HomeController.cs" />
+    <Compile Include="Controllers\AccountController.cs" />
     <Compile Include="Controllers\LibrosController.cs" />
+    <Compile Include="Controllers\SolicitudesController.cs" />
     <Compile Include="Controllers\UsuariosController.cs" />
     <Compile Include="Data\BibliotecaRepositorio.cs" />
     <Compile Include="Data\BibliotecaContext.cs" />
+    <Compile Include="Data\CuentasRepositorio.cs" />
+    <Compile Include="Data\EsquemaSeguridad.cs" />
+    <Compile Include="Data\SolicitudesRepositorio.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
     <Compile Include="Models\LibroModel.cs" />
+    <Compile Include="Models\AccesoModels.cs" />
+    <Compile Include="Models\SolicitudModel.cs" />
     <Compile Include="Models\UsuarioModel.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
@@ -187,12 +194,16 @@
     <Content Include="Views\_ViewStart.cshtml" />
     <Content Include="Views\Shared\Error.cshtml" />
     <Content Include="Views\Shared\_Layout.cshtml" />
+    <Content Include="Views\Account\Login.cshtml" />
+    <Content Include="Views\Account\InicializarAdmin.cshtml" />
+    <Content Include="Views\Account\CrearCuenta.cshtml" />
     <Content Include="Views\Libros\Crear.cshtml" />
     <Content Include="Views\Libros\Editar.cshtml" />
     <Content Include="Views\Libros\Index.cshtml" />
     <Content Include="Views\Usuarios\Crear.cshtml" />
     <Content Include="Views\Usuarios\Editar.cshtml" />
     <Content Include="Views\Usuarios\Index.cshtml" />
+    <Content Include="Views\Solicitudes\Index.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

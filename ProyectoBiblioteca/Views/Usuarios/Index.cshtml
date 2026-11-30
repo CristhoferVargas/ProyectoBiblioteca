@@ -36,11 +36,10 @@
                     </td>
                     <td>
                         @Html.ActionLink("Editar", "Editar", "Usuarios", new { id = u.Id }, new { @class = "btn-accion btn-accion-tabla" })
-                        @using (Html.BeginForm("Eliminar", "Usuarios", new { id = u.Id }, FormMethod.Post, new { onsubmit = "return confirm('¿Seguro que desea eliminar este usuario?');" }))
-                        {
+                        <form action="@Url.Action("Eliminar", "Usuarios", new { id = u.Id })" method="post" onsubmit="return confirm('¿Seguro que desea eliminar este usuario?');">
                             @Html.AntiForgeryToken()
                             <button type="submit" class="btn-accion btn-accion-tabla">Eliminar</button>
-                        }
+                        </form>
                     </td>
                 </tr>
             }

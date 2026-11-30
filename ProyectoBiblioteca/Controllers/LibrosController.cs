@@ -4,6 +4,9 @@ using ProyectoBiblioteca.Models;
 
 namespace ProyectoBiblioteca.Controllers
 {
+    // Código elaborado con apoyo de IA generativa (ChatGPT/OpenAI) y adaptado
+    // para aplicar roles a las acciones y convertir altas de usuario en solicitudes.
+    [Authorize]
     public class LibrosController : Controller
     {
         // Inventario y Stock
@@ -16,6 +19,7 @@ namespace ProyectoBiblioteca.Controllers
         [HttpGet]
         public ActionResult Crear()
         {
+            ViewBag.EsAdmin = User.IsInRole("Admin");
             return View(new LibroModel { Stock = 10 });
         }
 
@@ -23,15 +27,30 @@ namespace ProyectoBiblioteca.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Crear(LibroModel model)
         {
+            ViewBag.EsAdmin = User.IsInRole("Admin");
+            if (!User.IsInRole("Admin") && model.Stock < 1)
+                ModelState.AddModelError("Stock", "La solicitud debe ser de al menos una copia.");
             if (!ModelState.IsValid) return View(model);
+
+            if (!User.IsInRole("Admin"))
+            {
+                SolicitudesRepositorio.Agregar(new SolicitudModel
+                {
+                    Titulo = model.Titulo,
+                    Autor = model.Autor,
+                    StockSolicitado = model.Stock,
+                    Solicitante = User.Identity.Name
+                });
+                TempData["Ok"] = "Solicitud enviada al administrador para su revisión.";
+                return RedirectToAction("Index");
+            }
 
             BibliotecaRepositorio.AgregarLibro(model);
             TempData["Ok"] = "¡Libro agregado al inventario con éxito!";
             return RedirectToAction("Index");
         }
 
-        // Acciones elaboradas con apoyo de IA generativa (ChatGPT/OpenAI) y
-        // adaptadas al flujo MVC y a las validaciones existentes del proyecto.
+        [Authorize(Roles = "Admin")]
         [HttpGet]
         public ActionResult Editar(int id)
         {
@@ -45,6 +64,7 @@ namespace ProyectoBiblioteca.Controllers
             return View(libro);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult Editar(LibroModel model)
@@ -61,6 +81,7 @@ namespace ProyectoBiblioteca.Controllers
             return RedirectToAction("Index");
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult Eliminar(int id)

@@ -5,6 +5,8 @@ using System.Collections.Generic;
 
 namespace ProyectoBiblioteca.Controllers
 {
+    // Acceso exclusivo para administrador, incluso si se solicita una ruta directa.
+    [Authorize(Roles = "Admin")]
     public class UsuariosController : Controller
     {
         // Ver Usuarios
@@ -42,8 +44,6 @@ namespace ProyectoBiblioteca.Controllers
             return RedirectToAction("Index");
         }
 
-        // Acciones elaboradas con apoyo de IA generativa (ChatGPT/OpenAI) y
-        // adaptadas al flujo MVC y a las validaciones actuales del proyecto.
         [HttpGet]
         public ActionResult Editar(int id)
         {

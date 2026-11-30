@@ -1,3 +1,4 @@
+@* Código elaborado con apoyo de IA generativa (ChatGPT/OpenAI) y adaptado para mostrar el menú según el rol autenticado. *@
 @{
     string ctrl = (ViewContext.RouteData.Values["controller"] ?? "").ToString();
     string act = (ViewContext.RouteData.Values["action"] ?? "").ToString();
@@ -10,7 +11,7 @@
 <head>
     <meta charset="utf-8" />
     <title>@ViewBag.Title - Biblioteca del Cielo</title>
-    <link href="@Url.Content("~/Content/master.css")?v=2" rel="stylesheet" type="text/css" />
+    <link href="@Url.Content("~/Content/master.css")?v=3" rel="stylesheet" type="text/css" />
 </head>
 <body>
     <div style="display: flex; width: 100vw; height: 100vh; overflow: hidden;">
@@ -21,10 +22,33 @@
                 &#x2601;&#xFE0F; BIBLIOTECA ADMIN
             </div>
             <ul class="sidebar-menu">
-                <li><a href="@Url.Action("Index", "Libros")" class="@activo("Libros", "Index")">&#x1F4DA; Inventario y Stock</a></li>
-                <li><a href="@Url.Action("Crear", "Usuarios")" class="@activo("Usuarios", "Crear")">&#x1F464; Registrar Usuario</a></li>
-                <li><a href="@Url.Action("Index", "Usuarios")" class="@activo("Usuarios", "Index")">&#x1F4CB; Ver Usuarios</a></li>
-                <li><a href="@Url.Action("Crear", "Libros")" class="@activo("Libros", "Crear")">&#x2795; Agregar Libro</a></li>
+                @if (User.Identity.IsAuthenticated)
+                {
+                    <li><a href="@Url.Action("Index", "Libros")" class="@activo("Libros", "Index")">&#x1F4DA; Inventario y Stock</a></li>
+                    if (User.IsInRole("Admin"))
+                    {
+                        <li><a href="@Url.Action("Crear", "Usuarios")" class="@activo("Usuarios", "Crear")">&#x1F464; Registrar Usuario</a></li>
+                        <li><a href="@Url.Action("Index", "Usuarios")" class="@activo("Usuarios", "Index")">&#x1F4CB; Ver Usuarios</a></li>
+                        <li><a href="@Url.Action("Crear", "Libros")" class="@activo("Libros", "Crear")">&#x2795; Agregar Libro</a></li>
+                        <li><a href="@Url.Action("Index", "Solicitudes")" class="@activo("Solicitudes", "Index")">&#x1F4E8; Solicitudes</a></li>
+                    }
+                    else
+                    {
+                        <li><a href="@Url.Action("Crear", "Libros")" class="@activo("Libros", "Crear")">&#x2795; Solicitar un libro</a></li>
+                    }
+                    <li>
+                        @using (Html.BeginForm("Salir", "Account", FormMethod.Post, new { @class = "logout-form" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="logout-button">&#x1F6AA; Cerrar sesión</button>
+                        }
+                    </li>
+                }
+                else
+                {
+                    <li><a href="@Url.Action("Login", "Account")">Iniciar sesión</a></li>
+                    <li><a href="@Url.Action("CrearCuenta", "Account")">Crear cuenta de usuario</a></li>
+                }
             </ul>
         </aside>
 
@@ -32,7 +56,10 @@
         <main class="main-content">
             <header class="top-header">
                 <h2>@ViewBag.Title</h2>
-                <div class="admin-badge">Jefe de Biblioteca (Admin)</div>
+                @if (User.Identity.IsAuthenticated)
+                {
+                    <div class="admin-badge">@User.Identity.Name · @(User.IsInRole("Admin") ? "Administrador" : "Usuario")</div>
+                }
             </header>
 
             @RenderBody()

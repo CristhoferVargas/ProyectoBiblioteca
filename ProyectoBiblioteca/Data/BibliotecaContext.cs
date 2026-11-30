@@ -3,8 +3,6 @@ using ProyectoBiblioteca.Models;
 
 namespace ProyectoBiblioteca.Data
 {
-    // Código elaborado con apoyo de IA generativa (ChatGPT/OpenAI) y adaptado
-    // a las entidades y a la cadena LocalDB de este proyecto.
     // Contexto de Entity Framework para la base de datos de la biblioteca.
     public class BibliotecaContext : DbContext
     {

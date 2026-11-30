@@ -1,0 +1,48 @@
+@model IEnumerable<ProyectoBiblioteca.Models.SolicitudModel>
+@* Código elaborado con apoyo de IA generativa (ChatGPT/OpenAI) y adaptado al flujo de revisión de solicitudes. *@
+@{
+    ViewBag.Title = "Solicitudes de libros";
+}
+
+<section class="view-section activo">
+    <h3 style="margin-bottom: 15px; color: #2B7BB9;">Solicitudes recibidas</h3>
+    <table class="tabla-usuarios">
+        <thead>
+            <tr>
+                <th>Título</th>
+                <th>Autor</th>
+                <th>Copias</th>
+                <th>Solicitante</th>
+                <th>Fecha</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var solicitud in Model)
+            {
+                <tr>
+                    <td>@solicitud.Titulo</td>
+                    <td>@solicitud.Autor</td>
+                    <td>@solicitud.StockSolicitado</td>
+                    <td>@solicitud.Solicitante</td>
+                    <td>@solicitud.FechaSolicitud.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@solicitud.Estado</td>
+                    <td>
+                        @if (solicitud.Estado == "Pendiente")
+                        {
+                            <form action="@Url.Action("Aceptar", "Solicitudes", new { id = solicitud.Id })" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn-accion btn-accion-tabla">Aceptar</button>
+                            </form>
+                            <form action="@Url.Action("Rechazar", "Solicitudes", new { id = solicitud.Id })" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn-accion btn-accion-tabla btn-rechazar">Rechazar</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</section>

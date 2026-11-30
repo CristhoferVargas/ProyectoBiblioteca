@@ -30,3 +30,12 @@ Si LocalDB no inicia automáticamente, abre una consola de desarrollador y ejecu
 ## Persistencia
 
 El acceso a datos se realiza desde `Data/BibliotecaRepositorio.cs` mediante `Data/BibliotecaContext.cs`. Las entidades actuales son `LibroModel` y `UsuarioModel`.
+
+## Inicio de sesión y permisos
+
+- Abre `/Account/Login`. Si todavía no existe una cuenta administradora, usa el enlace para crear el primer administrador. Esa opción se bloquea después de crear la cuenta.
+- El administrador registra los perfiles de estudiantes y profesores desde **Registrar Usuario**.
+- Cada estudiante o profesor crea su cuenta de acceso con una cédula ya registrada; su usuario queda con rol `Usuario` y no puede asignarse el rol de administrador.
+- El administrador puede administrar libros y usuarios y revisar las solicitudes. Un usuario puede consultar libros, registrar préstamos y enviar solicitudes de libros.
+- Las contraseñas se guardan como derivaciones PBKDF2-SHA256 con sal aleatoria. Los permisos se validan también en las acciones del servidor.
+- Las cuentas se guardan en `CuentasAcceso`. Las propuestas de libros se guardan en `Solicitudes`; al aceptarlas, el libro se crea en el inventario en la misma transacción.

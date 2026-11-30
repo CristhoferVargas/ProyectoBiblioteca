@@ -1,11 +1,13 @@
 @model ProyectoBiblioteca.Models.LibroModel
+@* Código elaborado con apoyo de IA generativa (ChatGPT/OpenAI) y adaptado para alternar entre alta y solicitud de libros. *@
 @{
-    ViewBag.Title = "Inventario: Añadir Nuevo Libro";
+    bool esAdmin = User.IsInRole("Admin");
+    ViewBag.Title = esAdmin ? "Inventario: Añadir Nuevo Libro" : "Solicitar un Libro";
 }
 
 <section class="view-section activo">
     <div class="form-container">
-        <h3 style="margin-bottom: 15px; color: #2B7BB9;">Añadir Libro al Inventario</h3>
+        <h3 style="margin-bottom: 15px; color: #2B7BB9;">@(esAdmin ? "Añadir Libro al Inventario" : "Enviar solicitud de libro")</h3>
 
         @using (Html.BeginForm())
         {
@@ -23,11 +25,11 @@
                 @Html.ValidationMessageFor(m => m.Autor, "", new { style = "color: #E74C3C;" })
             </div>
             <div class="form-group">
-                @Html.LabelFor(m => m.Stock)
+                <label for="Stock">@(esAdmin ? "Copias iniciales en stock" : "Cantidad solicitada")</label>
                 @Html.TextBoxFor(m => m.Stock, new { @class = "form-control", type = "number" })
                 @Html.ValidationMessageFor(m => m.Stock, "", new { style = "color: #E74C3C;" })
             </div>
-            <button type="submit" class="btn-accion">Registrar Libro</button>
+            <button type="submit" class="btn-accion">@(esAdmin ? "Registrar libro" : "Enviar solicitud")</button>
         }
     </div>
 </section>
