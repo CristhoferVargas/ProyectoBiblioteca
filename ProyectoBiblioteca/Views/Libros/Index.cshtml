@@ -29,10 +29,10 @@
                             <button type="submit" class="btn-accion">Eliminar</button>
                         </form>
                     }
-                    <form action="@Url.Action("Prestar", "Libros", new { id = libro.Id })" method="post">
-                        @Html.AntiForgeryToken()
-                        <button type="submit" class="btn-accion">Registrar préstamo</button>
-                    </form>
+                    @if (libro.Stock > 0)
+                    {
+                        @Html.ActionLink("Registrar préstamo", "RegistrarPrestamo", "Libros", new { id = libro.Id }, new { @class = "btn-accion" })
+                    }
                 </div>
             </div>
         }

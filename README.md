@@ -37,5 +37,6 @@ El acceso a datos se realiza desde `Data/BibliotecaRepositorio.cs` mediante `Dat
 - El administrador puede registrar perfiles desde **Registrar Usuario**. También estudiantes y profesores pueden autorregistrarse desde **Crear cuenta de usuario**, sin perfil previo; ese formulario crea el perfil y la cuenta de acceso juntos.
 - El autorregistro solo asigna el rol `Usuario`; el rol administrador se configura por separado y no puede elegirse desde el formulario público.
 - El administrador puede administrar libros y usuarios y revisar las solicitudes. Un usuario puede consultar libros, registrar préstamos y enviar solicitudes de libros.
+- Al registrar un préstamo se pueden agregar varios libros al carrito, indicar la cantidad por libro y escoger un plazo (1 día, 5 días, 1 semana o 1 mes). Se guardan fechas y horas en `PrestamosBiblioteca` y se descuenta la disponibilidad; el administrador consulta los préstamos activos y registra devoluciones desde **Préstamos actuales**.
 - Las contraseñas se guardan como derivaciones PBKDF2-SHA256 con sal aleatoria. Los permisos se validan también en las acciones del servidor.
 - Las cuentas se guardan en `CuentasAcceso`. Las propuestas de libros se guardan en `Solicitudes`; al aceptarlas, el libro se crea en el inventario en la misma transacción.

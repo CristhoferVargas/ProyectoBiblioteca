@@ -1,0 +1,135 @@
+@using System.Linq
+@using System.Collections.Generic
+@model ProyectoBiblioteca.Models.RegistrarPrestamoModel
+@{
+    ViewBag.Title = "Registrar préstamo";
+    var carritoInicial = Model.Libros ?? new List<ProyectoBiblioteca.Models.ItemCarritoPrestamoModel>();
+}
+
+<section class="view-section activo">
+    <div class="form-container">
+        <h3 style="margin-bottom: 15px; color: #2B7BB9;">Registrar préstamo</h3>
+        <p>Agregue uno o varios libros al carrito. El plazo seleccionado se aplicará a todos.</p>
+        @using (Html.BeginForm("RegistrarPrestamo", "Libros", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(false, "", new { style = "color: #E74C3C;" })
+
+            <div class="form-group">
+                <label for="libroDisponible">Libro disponible</label>
+                <select id="libroDisponible" class="form-control">
+                    <option value="">Seleccione un libro</option>
+                    @foreach (var libro in Model.LibrosDisponibles)
+                    {
+                        <option value="@libro.Id" data-stock="@libro.Stock">@libro.Titulo — @libro.Autor (disponibles: @libro.Stock)</option>
+                    }
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="cantidadDisponible">Cantidad</label>
+                <input id="cantidadDisponible" class="form-control" type="number" min="1" value="1" />
+            </div>
+            <button id="agregarAlCarrito" type="button" class="btn-accion">Agregar al carrito</button>
+            <p id="mensajeCarrito" style="color: #E74C3C;"></p>
+
+            <h4>Carrito</h4>
+            <table class="tabla-usuarios">
+                <thead>
+                    <tr><th>Libro</th><th>Disponibles</th><th>Cantidad</th><th>Acción</th></tr>
+                </thead>
+                <tbody id="lineasCarrito"></tbody>
+            </table>
+
+            <div class="form-group" style="margin-top: 18px;">
+                @Html.LabelFor(m => m.DuracionDias)
+                @Html.DropDownListFor(m => m.DuracionDias,
+                    new[] {
+                        new SelectListItem { Value = "1", Text = "1 día" },
+                        new SelectListItem { Value = "5", Text = "5 días" },
+                        new SelectListItem { Value = "7", Text = "1 semana" },
+                        new SelectListItem { Value = "30", Text = "1 mes" }
+                    }, "Seleccione el plazo", new { @class = "form-control" })
+                @Html.ValidationMessageFor(m => m.DuracionDias, "", new { style = "color: #E74C3C;" })
+            </div>
+            <button type="submit" class="btn-accion">Confirmar préstamo</button>
+            @Html.ActionLink("Cancelar", "Index", "Libros", null, new { @class = "btn-accion" })
+        }
+    </div>
+</section>
+
+<script>
+    (function () {
+        var carrito = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(carritoInicial.Select(x => new { libroId = x.LibroId, cantidad = x.Cantidad })));
+        var selector = document.getElementById("libroDisponible");
+        var cantidadInput = document.getElementById("cantidadDisponible");
+        var tabla = document.getElementById("lineasCarrito");
+        var mensaje = document.getElementById("mensajeCarrito");
+
+        function renderizarCarrito() {
+            tabla.innerHTML = "";
+            carrito.forEach(function (linea, indice) {
+                var opcion = selector.querySelector('option[value="' + linea.libroId + '"]');
+                if (!opcion) return;
+                var fila = document.createElement("tr");
+                var nombre = document.createElement("td");
+                nombre.textContent = opcion.textContent.replace(/ \(disponibles:.*\)$/, "");
+                var stock = document.createElement("td");
+                stock.textContent = opcion.dataset.stock;
+                var cantidadCelda = document.createElement("td");
+                var cantidad = document.createElement("input");
+                cantidad.type = "number";
+                cantidad.min = "1";
+                cantidad.max = opcion.dataset.stock;
+                cantidad.value = linea.cantidad;
+                cantidad.className = "form-control";
+                cantidad.name = "Libros[" + indice + "].Cantidad";
+                cantidad.addEventListener("change", function () { linea.cantidad = parseInt(cantidad.value, 10) || 0; });
+                cantidadCelda.appendChild(cantidad);
+                var accionCelda = document.createElement("td");
+                var quitar = document.createElement("button");
+                quitar.type = "button";
+                quitar.className = "btn-accion btn-accion-tabla";
+                quitar.textContent = "Quitar";
+                quitar.addEventListener("click", function () {
+                    carrito.splice(indice, 1);
+                    renderizarCarrito();
+                });
+                accionCelda.appendChild(quitar);
+
+                var idOculto = document.createElement("input");
+                idOculto.type = "hidden";
+                idOculto.name = "Libros[" + indice + "].LibroId";
+                idOculto.value = linea.libroId;
+                fila.appendChild(idOculto);
+                fila.appendChild(nombre);
+                fila.appendChild(stock);
+                fila.appendChild(cantidadCelda);
+                fila.appendChild(accionCelda);
+                tabla.appendChild(fila);
+            });
+        }
+
+        document.getElementById("agregarAlCarrito").addEventListener("click", function () {
+            var id = parseInt(selector.value, 10);
+            var cantidad = parseInt(cantidadInput.value, 10);
+            var opcion = selector.options[selector.selectedIndex];
+            var stock = opcion ? parseInt(opcion.dataset.stock, 10) : 0;
+            if (!id || !cantidad || cantidad < 1) {
+                mensaje.textContent = "Seleccione un libro y una cantidad válida.";
+                return;
+            }
+            var existente = carrito.find(function (linea) { return linea.libroId === id; });
+            var total = cantidad + (existente ? existente.cantidad : 0);
+            if (total > stock) {
+                mensaje.textContent = "La cantidad supera las copias disponibles.";
+                return;
+            }
+            if (existente) existente.cantidad = total;
+            else carrito.push({ libroId: id, cantidad: cantidad });
+            mensaje.textContent = "";
+            renderizarCarrito();
+        });
+
+        renderizarCarrito();
+    })();
+</script>
