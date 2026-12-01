@@ -27,10 +27,16 @@ namespace ProyectoBiblioteca.Controllers
             ViewBag.HayAdministrador = CuentasRepositorio.HayAdministrador();
             if (!ModelState.IsValid) return View(model);
 
-            var rol = CuentasRepositorio.ValidarCredenciales(model.Usuario.Trim(), model.Password);
-            if (rol == null)
+            string rol;
+            var resultado = CuentasRepositorio.ValidarCredenciales(model.Usuario.Trim(), model.Password, out rol);
+            if (resultado == ResultadoValidacionLogin.UsuarioIncorrecto)
             {
-                ModelState.AddModelError("", "Usuario o contraseña incorrectos.");
+                ModelState.AddModelError("Usuario", "El usuario o la cédula no está registrado.");
+                return View(model);
+            }
+            if (resultado == ResultadoValidacionLogin.ContrasenaIncorrecta)
+            {
+                ModelState.AddModelError("Password", "La contraseña es incorrecta.");
                 return View(model);
             }
 

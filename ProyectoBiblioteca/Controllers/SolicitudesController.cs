@@ -3,8 +3,6 @@ using ProyectoBiblioteca.Data;
 
 namespace ProyectoBiblioteca.Controllers
 {
-    // Código elaborado con apoyo de IA generativa (ChatGPT/OpenAI) y adaptado
-    // al flujo de aprobación de solicitudes solicitado.
     [Authorize(Roles = "Admin")]
     public class SolicitudesController : Controller
     {

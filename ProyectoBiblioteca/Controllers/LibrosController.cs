@@ -4,8 +4,6 @@ using ProyectoBiblioteca.Models;
 
 namespace ProyectoBiblioteca.Controllers
 {
-    // Código elaborado con apoyo de IA generativa (ChatGPT/OpenAI) y adaptado
-    // para aplicar roles a las acciones y convertir altas de usuario en solicitudes.
     [Authorize]
     public class LibrosController : Controller
     {

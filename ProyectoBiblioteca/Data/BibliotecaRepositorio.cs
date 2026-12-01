@@ -115,8 +115,6 @@ namespace ProyectoBiblioteca.Data
             }
         }
 
-        // Código elaborado con apoyo de IA generativa (ChatGPT/OpenAI) y adaptado
-        // para mantener sincronizada la cuenta al editar o eliminar un perfil.
         public static bool ActualizarUsuario(UsuarioModel usuarioActualizado)
         {
             EsquemaSeguridad.AsegurarTablas();

@@ -1,5 +1,4 @@
 @model ProyectoBiblioteca.Models.LibroModel
-@* Código elaborado con apoyo de IA generativa (ChatGPT/OpenAI) y adaptado para alternar entre alta y solicitud de libros. *@
 @{
     bool esAdmin = User.IsInRole("Admin");
     ViewBag.Title = esAdmin ? "Inventario: Añadir Nuevo Libro" : "Solicitar un Libro";

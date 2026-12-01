@@ -24,8 +24,6 @@ namespace ProyectoBiblioteca
             Database.SetInitializer(new BibliotecaInitializer());
         }
 
-        // Código elaborado con apoyo de IA generativa (ChatGPT/OpenAI) y adaptado
-        // para recuperar el rol desde el ticket de autenticación cifrado.
         protected void Application_AuthenticateRequest()
         {
             var cookie = Context.Request.Cookies[FormsAuthentication.FormsCookieName];

@@ -6,7 +6,7 @@ namespace ProyectoBiblioteca.Models
     public class LoginModel
     {
         [Required(ErrorMessage = "Ingrese su usuario o cédula")]
-        [Display(Name = "Usuario o cédula")]
+        [Display(Name = "Cédula o usuario")]
         public string Usuario { get; set; }
 
         [Required(ErrorMessage = "Ingrese la contraseña")]

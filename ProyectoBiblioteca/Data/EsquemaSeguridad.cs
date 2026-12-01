@@ -4,10 +4,6 @@ using ProyectoBiblioteca.Data;
 
 namespace ProyectoBiblioteca.Data
 {
-    // Código elaborado con apoyo de IA generativa (ChatGPT/OpenAI) y adaptado
-    // al esquema ya desplegado para agregar tablas sin recrear la base.
-    // Crea las tablas de autenticación y solicitudes sin cambiar las entidades
-    // existentes de BibliotecaContext ni borrar los datos actuales.
     internal static class EsquemaSeguridad
     {
         private static readonly object Candado = new object();

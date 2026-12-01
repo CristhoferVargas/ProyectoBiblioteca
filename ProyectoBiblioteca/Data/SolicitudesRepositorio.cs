@@ -7,8 +7,6 @@ using ProyectoBiblioteca.Models;
 
 namespace ProyectoBiblioteca.Data
 {
-    // Código elaborado con apoyo de IA generativa (ChatGPT/OpenAI) y adaptado
-    // a los nombres de tablas y columnas de este proyecto.
     public static class SolicitudesRepositorio
     {
         private static string CadenaConexion

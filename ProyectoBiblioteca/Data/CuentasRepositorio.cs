@@ -14,8 +14,13 @@ namespace ProyectoBiblioteca.Data
         CuentaExistente
     }
 
-    // Código elaborado con apoyo de IA generativa (ChatGPT/OpenAI), adaptado
-    // para este proyecto y con contraseñas derivadas con PBKDF2-SHA256.
+    public enum ResultadoValidacionLogin
+    {
+        Correcto,
+        UsuarioIncorrecto,
+        ContrasenaIncorrecta
+    }
+
     public static class CuentasRepositorio
     {
         private const int IteracionesHash = 150000;
@@ -131,25 +136,30 @@ VALUES (@usuario, @hash, @salt, N'Usuario', @cedula);", conexion, transaccion))
             }
         }
 
-        public static string ValidarCredenciales(string usuario, string password)
+        public static ResultadoValidacionLogin ValidarCredenciales(string usuario, string password, out string rol)
         {
+            rol = null;
             EsquemaSeguridad.AsegurarTablas();
             using (var conexion = new SqlConnection(CadenaConexion))
             using (var comando = new SqlCommand(@"SELECT cuenta.PasswordHash, cuenta.PasswordSalt, cuenta.Rol
 FROM dbo.CuentasAcceso AS cuenta
-WHERE cuenta.Usuario = @usuario AND (cuenta.Rol = N'Admin' OR EXISTS (
-    SELECT 1 FROM dbo.Usuarios AS perfil WHERE LTRIM(RTRIM(perfil.Cedula)) = LTRIM(RTRIM(cuenta.Cedula))
-));", conexion))
+WHERE cuenta.Usuario = @usuario OR (cuenta.Rol = N'Usuario' AND (
+       REPLACE(REPLACE(REPLACE(LTRIM(RTRIM(cuenta.Cedula)), N'-', N''), N' ', N''), N'.', N'') = @cedula
+       OR REPLACE(REPLACE(REPLACE(LTRIM(RTRIM(cuenta.Usuario)), N'-', N''), N' ', N''), N'.', N'') = @cedula))
+ORDER BY CASE WHEN cuenta.Usuario = @usuario THEN 0 ELSE 1 END;", conexion))
             {
                 comando.Parameters.Add("@usuario", SqlDbType.NVarChar, 80).Value = usuario;
+                comando.Parameters.Add("@cedula", SqlDbType.NVarChar, 30).Value = NormalizarCedula(usuario);
                 conexion.Open();
                 using (var lector = comando.ExecuteReader(CommandBehavior.SingleRow))
                 {
-                    if (!lector.Read()) return null;
+                    if (!lector.Read()) return ResultadoValidacionLogin.UsuarioIncorrecto;
                     var hashGuardado = Convert.FromBase64String(lector.GetString(0));
                     var salt = Convert.FromBase64String(lector.GetString(1));
-                    var rol = lector.GetString(2);
-                    return CompararHash(password, salt, hashGuardado) ? rol : null;
+                    string rolEncontrado = lector.GetString(2);
+                    if (!CompararHash(password, salt, hashGuardado)) return ResultadoValidacionLogin.ContrasenaIncorrecta;
+                    rol = rolEncontrado;
+                    return ResultadoValidacionLogin.Correcto;
                 }
             }
         }
