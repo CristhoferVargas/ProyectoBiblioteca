@@ -73,7 +73,6 @@ namespace ProyectoBiblioteca.Controllers
         [HttpGet]
         public ActionResult CrearCuenta()
         {
-            if (!CuentasRepositorio.HayAdministrador()) return RedirectToAction("InicializarAdmin");
             return View(new CrearCuentaUsuarioModel());
         }
 
@@ -82,15 +81,9 @@ namespace ProyectoBiblioteca.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult CrearCuenta(CrearCuentaUsuarioModel model)
         {
-            if (!CuentasRepositorio.HayAdministrador()) return RedirectToAction("InicializarAdmin");
             if (!ModelState.IsValid) return View(model);
 
-            var resultado = CuentasRepositorio.CrearCuentaUsuario(model.Cedula, model.Password);
-            if (resultado == ResultadoCrearCuentaUsuario.CedulaNoRegistrada)
-            {
-                ModelState.AddModelError("Cedula", "No encontramos esa cédula en el registro de usuarios. Revise el número o solicite al administrador que registre su perfil primero.");
-                return View(model);
-            }
+            var resultado = CuentasRepositorio.CrearCuentaUsuario(model);
             if (resultado == ResultadoCrearCuentaUsuario.CuentaExistente)
             {
                 ModelState.AddModelError("Cedula", "Esta cédula ya tiene una cuenta. Inicie sesión con ella o contacte al administrador si no recuerda la contraseña.");

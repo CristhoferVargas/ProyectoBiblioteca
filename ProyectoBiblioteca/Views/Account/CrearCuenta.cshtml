@@ -6,15 +6,30 @@
 <section class="view-section activo">
     <div class="form-container">
         <h3 style="margin-bottom: 15px; color: #2B7BB9;">Crear cuenta</h3>
-        <p>La cédula debe haber sido registrada previamente por el administrador.</p>
+        <p>Complete sus datos para crear su perfil y su cuenta. La cuenta tendrá permisos de usuario.</p>
         @using (Html.BeginForm("CrearCuenta", "Account", FormMethod.Post))
         {
             @Html.AntiForgeryToken()
             @Html.ValidationSummary(true, "", new { style = "color: #E74C3C;" })
             <div class="form-group">
+                @Html.LabelFor(m => m.Nombre)
+                @Html.TextBoxFor(m => m.Nombre, new { @class = "form-control", autocomplete = "name" })
+                @Html.ValidationMessageFor(m => m.Nombre, "", new { style = "color: #E74C3C;" })
+            </div>
+            <div class="form-group">
                 @Html.LabelFor(m => m.Cedula)
                 @Html.TextBoxFor(m => m.Cedula, new { @class = "form-control", autocomplete = "username" })
                 @Html.ValidationMessageFor(m => m.Cedula, "", new { style = "color: #E74C3C;" })
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(m => m.Correo)
+                @Html.TextBoxFor(m => m.Correo, new { @class = "form-control", type = "email", autocomplete = "email" })
+                @Html.ValidationMessageFor(m => m.Correo, "", new { style = "color: #E74C3C;" })
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(m => m.TipoUsuario)
+                @Html.DropDownListFor(m => m.TipoUsuario, new SelectList(new[] { "Estudiante", "Profesor" }), "Seleccione el tipo", new { @class = "form-control" })
+                @Html.ValidationMessageFor(m => m.TipoUsuario, "", new { style = "color: #E74C3C;" })
             </div>
             <div class="form-group">
                 @Html.LabelFor(m => m.Password)

@@ -35,10 +35,26 @@ namespace ProyectoBiblioteca.Models
 
     public class CrearCuentaUsuarioModel
     {
-        [Required(ErrorMessage = "Ingrese la cédula registrada en la biblioteca")]
+        [Required(ErrorMessage = "Ingrese su nombre completo")]
+        [StringLength(80)]
+        [Display(Name = "Nombre completo")]
+        public string Nombre { get; set; }
+
+        [Required(ErrorMessage = "Ingrese su cédula")]
         [StringLength(30)]
         [Display(Name = "Cédula")]
         public string Cedula { get; set; }
+
+        [Required(ErrorMessage = "Ingrese su correo electrónico")]
+        [EmailAddress(ErrorMessage = "El correo no tiene un formato válido")]
+        [StringLength(100)]
+        [Display(Name = "Correo electrónico")]
+        public string Correo { get; set; }
+
+        [Required(ErrorMessage = "Seleccione el tipo de usuario")]
+        [RegularExpression("^(Estudiante|Profesor)$", ErrorMessage = "Seleccione Estudiante o Profesor")]
+        [Display(Name = "Tipo de usuario")]
+        public string TipoUsuario { get; set; }
 
         [Required(ErrorMessage = "La contraseña es obligatoria")]
         [StringLength(100, MinimumLength = 8, ErrorMessage = "Use al menos 8 caracteres")]

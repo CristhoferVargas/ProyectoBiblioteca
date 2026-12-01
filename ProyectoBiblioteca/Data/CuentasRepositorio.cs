@@ -3,6 +3,7 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Security.Cryptography;
 using System.Configuration;
+using System.Linq;
 using ProyectoBiblioteca.Models;
 
 namespace ProyectoBiblioteca.Data
@@ -10,7 +11,6 @@ namespace ProyectoBiblioteca.Data
     public enum ResultadoCrearCuentaUsuario
     {
         Creada,
-        CedulaNoRegistrada,
         CuentaExistente
     }
 
@@ -90,29 +90,24 @@ VALUES (@usuario, @hash, @salt, N'Admin', NULL);", conexion, transaccion))
             return System.Text.RegularExpressions.Regex.Replace(cedula.Trim(), @"[\s\-.]", string.Empty);
         }
 
-        public static ResultadoCrearCuentaUsuario CrearCuentaUsuario(string cedula, string password)
+        public static ResultadoCrearCuentaUsuario CrearCuentaUsuario(CrearCuentaUsuarioModel modelo)
         {
             EsquemaSeguridad.AsegurarTablas();
-            cedula = NormalizarCedula(cedula);
+            string cedula = NormalizarCedula(modelo.Cedula);
             byte[] salt;
             byte[] hash;
-            CrearHash(password, out salt, out hash);
+            CrearHash(modelo.Password, out salt, out hash);
 
-            using (var conexion = new SqlConnection(CadenaConexion))
+            using (var db = new BibliotecaContext())
             {
-                conexion.Open();
-                using (var transaccion = conexion.BeginTransaction(IsolationLevel.Serializable))
+                db.Database.Connection.Open();
+                using (var transaccion = db.Database.BeginTransaction(IsolationLevel.Serializable))
                 {
-                    // La existencia del perfil se valida mediante el mismo mapeo EF
-                    // que utiliza el listado de usuarios, evitando depender del nombre físico de la tabla.
-                    if (!BibliotecaRepositorio.ExisteCedulaRegistrada(cedula))
-                    {
-                        transaccion.Rollback();
-                        return ResultadoCrearCuentaUsuario.CedulaNoRegistrada;
-                    }
+                    var conexion = (SqlConnection)db.Database.Connection;
+                    var transaccionSql = (SqlTransaction)transaccion.UnderlyingTransaction;
 
                     using (var verificarCuenta = new SqlCommand(@"SELECT COUNT(1) FROM dbo.CuentasAcceso WITH (UPDLOCK, HOLDLOCK)
-WHERE REPLACE(REPLACE(REPLACE(LTRIM(RTRIM(Cedula)), N'-', N''), N' ', N''), N'.', N'') = @cedula;", conexion, transaccion))
+WHERE REPLACE(REPLACE(REPLACE(LTRIM(RTRIM(Cedula)), N'-', N''), N' ', N''), N'.', N'') = @cedula;", conexion, transaccionSql))
                     {
                         verificarCuenta.Parameters.Add("@cedula", SqlDbType.NVarChar, 30).Value = cedula;
                         if (Convert.ToInt32(verificarCuenta.ExecuteScalar()) > 0)
@@ -122,8 +117,24 @@ WHERE REPLACE(REPLACE(REPLACE(LTRIM(RTRIM(Cedula)), N'-', N''), N' ', N''), N'.'
                         }
                     }
 
+                    // Se consulta por Entity Framework para respetar el mapeo de Usuarios.
+                    bool perfilExiste = db.Usuarios.Select(u => u.Cedula).ToList()
+                        .Any(c => NormalizarCedula(c) == cedula);
+                    if (!perfilExiste)
+                    {
+                        db.Usuarios.Add(new UsuarioModel
+                        {
+                            Nombre = modelo.Nombre.Trim(),
+                            Cedula = cedula,
+                            Correo = modelo.Correo.Trim(),
+                            TipoUsuario = modelo.TipoUsuario,
+                            Estado = "Nuevo Usuario"
+                        });
+                        db.SaveChanges();
+                    }
+
                     using (var insertar = new SqlCommand(@"INSERT INTO dbo.CuentasAcceso (Usuario, PasswordHash, PasswordSalt, Rol, Cedula)
-VALUES (@usuario, @hash, @salt, N'Usuario', @cedula);", conexion, transaccion))
+VALUES (@usuario, @hash, @salt, N'Usuario', @cedula);", conexion, transaccionSql))
                     {
                         AgregarParametrosCuenta(insertar, cedula, salt, hash);
                         insertar.Parameters.Add("@cedula", SqlDbType.NVarChar, 30).Value = cedula;
