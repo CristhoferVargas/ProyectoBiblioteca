@@ -1,40 +1,105 @@
-@model IEnumerable<ProyectoBiblioteca.Models.LibroModel>
+@model ProyectoBiblioteca.Models.CatalogoLibrosModel
 @{
     ViewBag.Title = "Panel de Control: Inventario de Libros";
 }
 
 <section class="view-section activo">
-    <div class="grid-cards">
-        @foreach (var libro in Model)
-        {
-            <div class="card">
-                <h3>@libro.Titulo</h3>
-                <p>Autor: @libro.Autor</p>
-                <div class="stock-cloud">
-                    @if (libro.Stock > 0)
-                    {
-                        <text>Quedan <span>@libro.Stock</span> copias</text>
-                    }
-                    else
-                    {
-                        <span style="color: #E74C3C;">Agotado</span>
-                    }
+    <form method="get" action="@Url.Action("Index", "Libros")" class="filtros-catalogo">
+        <input type="search" name="buscar" value="@Model.Buscar" placeholder="Buscar por título, autor, ISBN o categoría" aria-label="Buscar libros" />
+        <select name="autor" aria-label="Filtrar por autor">
+            <option value="">Todos los autores</option>
+            @foreach (var autor in Model.Autores)
+            {
+                if (Model.Autor == autor)
+                {
+                    <option value="@autor" selected="selected">@autor</option>
+                }
+                else
+                {
+                    <option value="@autor">@autor</option>
+                }
+            }
+        </select>
+        <select name="categoria" aria-label="Filtrar por categoría">
+            <option value="">Todas las categorías</option>
+            @foreach (var categoria in Model.Categorias)
+            {
+                if (Model.Categoria == categoria)
+                {
+                    <option value="@categoria" selected="selected">@categoria</option>
+                }
+                else
+                {
+                    <option value="@categoria">@categoria</option>
+                }
+            }
+        </select>
+        <select name="orden" aria-label="Ordenar libros">
+            @if (Model.Orden == "disponibilidad")
+            {
+                <option value="titulo">Título A-Z</option>
+                <option value="disponibilidad" selected="selected">Mayor disponibilidad</option>
+                <option value="popularidad">Más populares</option>
+            }
+            else if (Model.Orden == "popularidad")
+            {
+                <option value="titulo">Título A-Z</option>
+                <option value="disponibilidad">Mayor disponibilidad</option>
+                <option value="popularidad" selected="selected">Más populares</option>
+            }
+            else
+            {
+                <option value="titulo" selected="selected">Título A-Z</option>
+                <option value="disponibilidad">Mayor disponibilidad</option>
+                <option value="popularidad">Más populares</option>
+            }
+        </select>
+        <button type="submit" class="btn-accion">Buscar y filtrar</button>
+        @Html.ActionLink("Limpiar", "Index", "Libros", null, new { @class = "btn-accion btn-filtro-limpiar" })
+    </form>
+
+    @if (Model.Libros.Count == 0)
+    {
+        <p class="sin-resultados">No hay libros que coincidan con la búsqueda o los filtros.</p>
+    }
+    else
+    {
+        <div class="grid-cards">
+            @foreach (var item in Model.Libros)
+            {
+                var libro = item.Libro;
+                <div class="card">
+                    <h3>@libro.Titulo</h3>
+                    <p>Autor: @libro.Autor</p>
+                    <p>ISBN: @libro.ISBN</p>
+                    <p>Categoría: @libro.Categoria</p>
+                    <p>Préstamos: @item.VecesPrestado</p>
+                    <div class="stock-cloud">
+                        @if (libro.Stock > 0)
+                        {
+                            <text>Quedan <span>@libro.Stock</span> copias</text>
+                        }
+                        else
+                        {
+                            <span style="color: #E74C3C;">Agotado</span>
+                        }
+                    </div>
+                    <div class="acciones-libro">
+                        @if (User.IsInRole("Admin"))
+                        {
+                            @Html.ActionLink("Editar", "Editar", "Libros", new { id = libro.Id }, new { @class = "btn-accion" })
+                            <form action="@Url.Action("Eliminar", "Libros", new { id = libro.Id })" method="post" onsubmit="return confirm('¿Seguro que desea eliminar este libro?');">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn-accion">Eliminar</button>
+                            </form>
+                        }
+                        @if (libro.Stock > 0)
+                        {
+                            @Html.ActionLink("Registrar préstamo", "RegistrarPrestamo", "Libros", new { id = libro.Id }, new { @class = "btn-accion" })
+                        }
+                    </div>
                 </div>
-                <div class="acciones-libro">
-                    @if (User.IsInRole("Admin"))
-                    {
-                        @Html.ActionLink("Editar", "Editar", "Libros", new { id = libro.Id }, new { @class = "btn-accion" })
-                        <form action="@Url.Action("Eliminar", "Libros", new { id = libro.Id })" method="post" onsubmit="return confirm('¿Seguro que desea eliminar este libro?');">
-                            @Html.AntiForgeryToken()
-                            <button type="submit" class="btn-accion">Eliminar</button>
-                        </form>
-                    }
-                    @if (libro.Stock > 0)
-                    {
-                        @Html.ActionLink("Registrar préstamo", "RegistrarPrestamo", "Libros", new { id = libro.Id }, new { @class = "btn-accion" })
-                    }
-                </div>
-            </div>
-        }
-    </div>
+            }
+        </div>
+    }
 </section>

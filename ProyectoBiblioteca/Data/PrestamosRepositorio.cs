@@ -16,6 +16,23 @@ namespace ProyectoBiblioteca.Data
 
     public static class PrestamosRepositorio
     {
+        public static Dictionary<int, int> ContarPrestamosPorLibro()
+        {
+            EsquemaSeguridad.AsegurarTablas();
+            var conteos = new Dictionary<int, int>();
+            using (var db = new BibliotecaContext())
+            using (var comando = new SqlCommand(@"SELECT LibroId, SUM(Cantidad)
+FROM dbo.PrestamosBiblioteca GROUP BY LibroId;", (SqlConnection)db.Database.Connection))
+            {
+                db.Database.Connection.Open();
+                using (var lector = comando.ExecuteReader())
+                {
+                    while (lector.Read()) conteos[lector.GetInt32(0)] = lector.GetInt32(1);
+                }
+            }
+            return conteos;
+        }
+
         public static ResultadoRegistrarPrestamo Registrar(IEnumerable<ItemCarritoPrestamoModel> lineas, int duracionDias, string usuario)
         {
             EsquemaSeguridad.AsegurarTablas();

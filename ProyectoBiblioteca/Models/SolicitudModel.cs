@@ -15,6 +15,9 @@ namespace ProyectoBiblioteca.Models
         [Required]
         public string Autor { get; set; }
 
+        public string ISBN { get; set; }
+        public string Categoria { get; set; }
+
         public int StockSolicitado { get; set; }
         public string Solicitante { get; set; }
         public DateTime FechaSolicitud { get; set; }

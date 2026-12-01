@@ -9,9 +9,50 @@ namespace ProyectoBiblioteca.Controllers
     public class LibrosController : Controller
     {
         // Inventario y Stock
-        public ActionResult Index()
+        public ActionResult Index(string buscar, string autor, string categoria, string orden)
         {
-            return View(BibliotecaRepositorio.ListarLibros());
+            var popularidad = PrestamosRepositorio.ContarPrestamosPorLibro();
+            var todos = BibliotecaRepositorio.ListarLibros();
+            var consulta = todos.AsEnumerable();
+
+            if (!string.IsNullOrWhiteSpace(buscar))
+            {
+                string termino = buscar.Trim();
+                consulta = consulta.Where(libro =>
+                    Contiene(libro.Titulo, termino) || Contiene(libro.Autor, termino) ||
+                    Contiene(libro.ISBN, termino) || Contiene(NormalizarIsbn(libro.ISBN), NormalizarIsbn(termino)) ||
+                    Contiene(libro.Categoria, termino));
+            }
+            if (!string.IsNullOrWhiteSpace(autor))
+                consulta = consulta.Where(libro => string.Equals(libro.Autor, autor, System.StringComparison.OrdinalIgnoreCase));
+            if (!string.IsNullOrWhiteSpace(categoria))
+                consulta = consulta.Where(libro => string.Equals(libro.Categoria, categoria, System.StringComparison.OrdinalIgnoreCase));
+
+            var elementos = consulta.Select(libro =>
+            {
+                int cantidadPrestamos;
+                popularidad.TryGetValue(libro.Id, out cantidadPrestamos);
+                return new LibroCatalogoItemModel { Libro = libro, VecesPrestado = cantidadPrestamos };
+            });
+
+            string ordenSeleccionado = orden == "disponibilidad" || orden == "popularidad" ? orden : "titulo";
+            if (ordenSeleccionado == "disponibilidad")
+                elementos = elementos.OrderByDescending(item => item.Libro.Stock).ThenBy(item => item.Libro.Titulo);
+            else if (ordenSeleccionado == "popularidad")
+                elementos = elementos.OrderByDescending(item => item.VecesPrestado).ThenBy(item => item.Libro.Titulo);
+            else
+                elementos = elementos.OrderBy(item => item.Libro.Titulo);
+
+            return View(new CatalogoLibrosModel
+            {
+                Libros = elementos.ToList(),
+                Autores = todos.Select(libro => libro.Autor).Where(valor => !string.IsNullOrWhiteSpace(valor)).Distinct().OrderBy(valor => valor).ToList(),
+                Categorias = todos.Select(libro => libro.Categoria).Where(valor => !string.IsNullOrWhiteSpace(valor)).Distinct().OrderBy(valor => valor).ToList(),
+                Buscar = buscar,
+                Autor = autor,
+                Categoria = categoria,
+                Orden = ordenSeleccionado
+            });
         }
 
         // Agregar Libro
@@ -37,6 +78,8 @@ namespace ProyectoBiblioteca.Controllers
                 {
                     Titulo = model.Titulo,
                     Autor = model.Autor,
+                    ISBN = model.ISBN,
+                    Categoria = model.Categoria,
                     StockSolicitado = model.Stock,
                     Solicitante = User.Identity.Name
                 });
@@ -147,6 +190,16 @@ namespace ProyectoBiblioteca.Controllers
                     Autor = libro.Autor,
                     Stock = libro.Stock
                 }).ToList();
+        }
+
+        private static bool Contiene(string texto, string termino)
+        {
+            return !string.IsNullOrEmpty(texto) && texto.IndexOf(termino, System.StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        private static string NormalizarIsbn(string isbn)
+        {
+            return System.Text.RegularExpressions.Regex.Replace(isbn ?? "", @"[\s-]", "");
         }
     }
 }

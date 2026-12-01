@@ -21,7 +21,10 @@ namespace ProyectoBiblioteca
             FilterConfig.RegisterGlobalFilters(GlobalFilters.Filters);
             RouteConfig.RegisterRoutes(RouteTable.Routes);
             BundleConfig.RegisterBundles(BundleTable.Bundles);
-            Database.SetInitializer(new BibliotecaInitializer());
+            // El esquema se actualiza con cambios SQL aditivos en EsquemaSeguridad.
+            // Evita que EF rechace bases existentes cuando cambia el modelo y las recree.
+            Database.SetInitializer<BibliotecaContext>(null);
+            EsquemaSeguridad.AsegurarTablas();
         }
 
         protected void Application_AuthenticateRequest()

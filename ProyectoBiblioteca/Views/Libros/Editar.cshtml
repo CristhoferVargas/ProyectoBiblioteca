@@ -24,6 +24,16 @@
                 @Html.ValidationMessageFor(m => m.Autor, "", new { style = "color: #E74C3C;" })
             </div>
             <div class="form-group">
+                @Html.LabelFor(m => m.ISBN)
+                @Html.TextBoxFor(m => m.ISBN, new { @class = "form-control" })
+                @Html.ValidationMessageFor(m => m.ISBN, "", new { style = "color: #E74C3C;" })
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(m => m.Categoria)
+                @Html.TextBoxFor(m => m.Categoria, new { @class = "form-control" })
+                @Html.ValidationMessageFor(m => m.Categoria, "", new { style = "color: #E74C3C;" })
+            </div>
+            <div class="form-group">
                 @Html.LabelFor(m => m.Stock)
                 @Html.TextBoxFor(m => m.Stock, new { @class = "form-control", type = "number" })
                 @Html.ValidationMessageFor(m => m.Stock, "", new { style = "color: #E74C3C;" })

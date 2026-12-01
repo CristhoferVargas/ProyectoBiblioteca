@@ -39,6 +39,8 @@ namespace ProyectoBiblioteca.Data
 
                 libro.Titulo = libroActualizado.Titulo;
                 libro.Autor = libroActualizado.Autor;
+                libro.ISBN = libroActualizado.ISBN;
+                libro.Categoria = libroActualizado.Categoria;
                 libro.Stock = libroActualizado.Stock;
                 db.SaveChanges();
                 return true;

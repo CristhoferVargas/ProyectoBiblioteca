@@ -20,8 +20,8 @@ namespace ProyectoBiblioteca.Data
     {
         protected override void Seed(BibliotecaContext context)
         {
-            context.Libros.Add(new LibroModel { Titulo = "El Principito", Autor = "Antoine de Saint-Exupéry", Stock = 5 });
-            context.Libros.Add(new LibroModel { Titulo = "Cuentos Mágicos", Autor = "Sanrio Team", Stock = 3 });
+            context.Libros.Add(new LibroModel { Titulo = "El Principito", Autor = "Antoine de Saint-Exupéry", ISBN = "PENDIENTE-000001", Categoria = "Literatura infantil", Stock = 5 });
+            context.Libros.Add(new LibroModel { Titulo = "Cuentos Mágicos", Autor = "Sanrio Team", ISBN = "PENDIENTE-000002", Categoria = "Cuentos", Stock = 3 });
 
             context.Usuarios.Add(new UsuarioModel
             {
