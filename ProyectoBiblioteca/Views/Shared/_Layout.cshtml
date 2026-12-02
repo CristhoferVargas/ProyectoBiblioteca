@@ -35,6 +35,7 @@
                     else
                     {
                         <li><a href="@Url.Action("Crear", "Libros")" class="@activo("Libros", "Crear")">&#x2795; Solicitar un libro</a></li>
+                        <li><a href="@Url.Action("MiHistorial", "Prestamos")" class="@activo("Prestamos", "MiHistorial")">&#x1F4D6; Mi historial de préstamos</a></li>
                     }
                     <li>
                         @using (Html.BeginForm("Salir", "Account", FormMethod.Post, new { @class = "logout-form" }))

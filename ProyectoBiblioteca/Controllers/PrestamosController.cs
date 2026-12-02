@@ -3,15 +3,22 @@ using ProyectoBiblioteca.Data;
 
 namespace ProyectoBiblioteca.Controllers
 {
-    [Authorize(Roles = "Admin")]
+    [Authorize]
     public class PrestamosController : Controller
     {
+        [Authorize(Roles = "Admin")]
         public ActionResult Index()
         {
             return View(PrestamosRepositorio.ListarActuales());
         }
 
+        public ActionResult MiHistorial()
+        {
+            return View(PrestamosRepositorio.ListarHistorial(User.Identity.Name));
+        }
+
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
         public ActionResult Devolver(int id)
         {

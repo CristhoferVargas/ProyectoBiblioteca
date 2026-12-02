@@ -209,6 +209,7 @@
     <Content Include="Views\Solicitudes\Index.cshtml" />
     <Content Include="Views\Libros\RegistrarPrestamo.cshtml" />
     <Content Include="Views\Prestamos\Index.cshtml" />
+    <Content Include="Views\Prestamos\MiHistorial.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

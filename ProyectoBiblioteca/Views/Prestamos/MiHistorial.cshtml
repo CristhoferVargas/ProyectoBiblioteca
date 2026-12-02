@@ -1,0 +1,44 @@
+@using System.Linq
+@model IEnumerable<ProyectoBiblioteca.Models.PrestamoActualModel>
+@{
+    ViewBag.Title = "Mi historial de préstamos";
+}
+
+<section class="view-section activo">
+    <h3 style="margin-bottom: 15px; color: #2B7BB9;">Mi historial de préstamos</h3>
+    <table class="tabla-usuarios">
+        <thead>
+            <tr>
+                <th>Libro</th>
+                <th>Autor</th>
+                <th>Cantidad</th>
+                <th>Fecha del préstamo</th>
+                <th>Devolución esperada</th>
+                <th>Fecha de devolución</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr><td colspan="7">Todavía no tienes préstamos registrados.</td></tr>
+            }
+            else
+            {
+                foreach (var prestamo in Model)
+                {
+                    bool vencido = prestamo.Estado == "Activo" && prestamo.FechaHoraDevolucionEsperada < System.DateTime.Now;
+                    <tr>
+                        <td>@prestamo.TituloLibro</td>
+                        <td>@prestamo.Autor</td>
+                        <td>@prestamo.Cantidad</td>
+                        <td>@prestamo.FechaHoraPrestamo.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@prestamo.FechaHoraDevolucionEsperada.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@(prestamo.FechaHoraDevolucion.HasValue ? prestamo.FechaHoraDevolucion.Value.ToString("dd/MM/yyyy HH:mm") : "—")</td>
+                        <td>@(vencido ? "Vencido" : prestamo.Estado)</td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</section>

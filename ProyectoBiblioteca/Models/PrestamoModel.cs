@@ -39,5 +39,7 @@ namespace ProyectoBiblioteca.Models
         public int Cantidad { get; set; }
         public DateTime FechaHoraPrestamo { get; set; }
         public DateTime FechaHoraDevolucionEsperada { get; set; }
+        public DateTime? FechaHoraDevolucion { get; set; }
+        public string Estado { get; set; }
     }
 }

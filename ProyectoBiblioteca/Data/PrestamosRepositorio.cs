@@ -122,6 +122,42 @@ ORDER BY FechaHoraDevolucionEsperada, FechaHoraPrestamo DESC;", (SqlConnection)d
             return prestamos;
         }
 
+        public static List<PrestamoActualModel> ListarHistorial(string usuario)
+        {
+            EsquemaSeguridad.AsegurarTablas();
+            var prestamos = new List<PrestamoActualModel>();
+            using (var db = new BibliotecaContext())
+            using (var comando = new SqlCommand(@"SELECT Id, LibroId, TituloLibro, Autor, Usuario, Cantidad,
+FechaHoraPrestamo, FechaHoraDevolucionEsperada, FechaHoraDevolucion, Estado
+FROM dbo.PrestamosBiblioteca
+WHERE Usuario = @usuario
+ORDER BY FechaHoraPrestamo DESC;", (SqlConnection)db.Database.Connection))
+            {
+                comando.Parameters.Add("@usuario", SqlDbType.NVarChar, 80).Value = usuario;
+                db.Database.Connection.Open();
+                using (var lector = comando.ExecuteReader())
+                {
+                    while (lector.Read())
+                    {
+                        prestamos.Add(new PrestamoActualModel
+                        {
+                            Id = lector.GetInt32(0),
+                            LibroId = lector.GetInt32(1),
+                            TituloLibro = lector.GetString(2),
+                            Autor = lector.GetString(3),
+                            Usuario = lector.GetString(4),
+                            Cantidad = lector.GetInt32(5),
+                            FechaHoraPrestamo = lector.GetDateTime(6),
+                            FechaHoraDevolucionEsperada = lector.GetDateTime(7),
+                            FechaHoraDevolucion = lector.IsDBNull(8) ? (DateTime?)null : lector.GetDateTime(8),
+                            Estado = lector.GetString(9)
+                        });
+                    }
+                }
+            }
+            return prestamos;
+        }
+
         public static bool Devolver(int prestamoId)
         {
             EsquemaSeguridad.AsegurarTablas();
