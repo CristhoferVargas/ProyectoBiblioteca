@@ -14,33 +14,4 @@ namespace ProyectoBiblioteca.Data
         public DbSet<UsuarioModel> Usuarios { get; set; }
     }
 
-    // Crea las tablas al iniciar la aplicación y agrega datos de ejemplo
-    // únicamente cuando la base de datos todavía no contiene registros.
-    public class BibliotecaInitializer : CreateDatabaseIfNotExists<BibliotecaContext>
-    {
-        protected override void Seed(BibliotecaContext context)
-        {
-            context.Libros.Add(new LibroModel { Titulo = "El Principito", Autor = "Antoine de Saint-Exupéry", ISBN = "PENDIENTE-000001", Categoria = "Literatura infantil", Stock = 5 });
-            context.Libros.Add(new LibroModel { Titulo = "Cuentos Mágicos", Autor = "Sanrio Team", ISBN = "PENDIENTE-000002", Categoria = "Cuentos", Stock = 3 });
-
-            context.Usuarios.Add(new UsuarioModel
-            {
-                Cedula = "101110111",
-                Nombre = "María Gómez",
-                Correo = "maria@mail.com",
-                TipoUsuario = "Estudiante",
-                Estado = "Nuevo Usuario"
-            });
-            context.Usuarios.Add(new UsuarioModel
-            {
-                Cedula = "202220222",
-                Nombre = "Carlos Pérez",
-                Correo = "carlos@mail.com",
-                TipoUsuario = "Profesor",
-                Estado = "Regular"
-            });
-
-            base.Seed(context);
-        }
-    }
 }

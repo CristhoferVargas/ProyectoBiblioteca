@@ -1,10 +1,14 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Collections.Generic;
 
 namespace ProyectoBiblioteca.Models
 {
+    [Table("Libros", Schema = "dbo")]
     public class LibroModel
     {
+        [Column("IdLibro")]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
         [Required(ErrorMessage = "Ingrese el título del libro")]
@@ -29,6 +33,7 @@ namespace ProyectoBiblioteca.Models
         [Required(ErrorMessage = "Ingrese la cantidad de copias")]
         [Range(0, 10000, ErrorMessage = "Las copias deben estar entre 0 y 10000")]
         [Display(Name = "Copias Iniciales en Stock")]
+        [Column("CantidadDisponible")]
         public int Stock { get; set; }
     }
 

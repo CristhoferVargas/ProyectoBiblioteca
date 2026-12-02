@@ -29,35 +29,7 @@ namespace ProyectoBiblioteca.Data
                         AgregarDatosIniciales(db);
                     }
 
-                    // Asegura las columnas en lotes separados antes de cualquier
-                    // consulta EF que proyecte el modelo completo de LibroModel.
                     db.Database.ExecuteSqlCommand(@"
-IF OBJECT_ID(N'dbo.Libros', N'U') IS NOT NULL AND COL_LENGTH(N'dbo.Libros', N'ISBN') IS NULL
-    ALTER TABLE dbo.Libros ADD ISBN NVARCHAR(20) NULL;");
-                    db.Database.ExecuteSqlCommand(@"
-IF OBJECT_ID(N'dbo.Libros', N'U') IS NOT NULL AND COL_LENGTH(N'dbo.Libros', N'Categoria') IS NULL
-    ALTER TABLE dbo.Libros ADD Categoria NVARCHAR(60) NULL;");
-                    db.Database.ExecuteSqlCommand(@"
-IF OBJECT_ID(N'dbo.Libros', N'U') IS NOT NULL
-    UPDATE dbo.Libros SET ISBN = N'SIN-ISBN' WHERE ISBN IS NULL OR LTRIM(RTRIM(ISBN)) = N'';");
-                    db.Database.ExecuteSqlCommand(@"
-IF OBJECT_ID(N'dbo.Libros', N'U') IS NOT NULL
-    UPDATE dbo.Libros SET Categoria = N'Sin categoría' WHERE Categoria IS NULL OR LTRIM(RTRIM(Categoria)) = N'';");
-
-                    db.Database.ExecuteSqlCommand(@"
-IF OBJECT_ID(N'dbo.Libros', N'U') IS NOT NULL
-BEGIN
-    IF COL_LENGTH(N'dbo.Libros', N'ISBN') IS NULL
-        ALTER TABLE dbo.Libros ADD ISBN NVARCHAR(20) NULL;
-    IF COL_LENGTH(N'dbo.Libros', N'Categoria') IS NULL
-        ALTER TABLE dbo.Libros ADD Categoria NVARCHAR(60) NULL;
-
-    -- SQL Server compila el lote antes de aplicar el ALTER; usar SQL dinámico
-    -- para que estas columnas se resuelvan después de haber sido agregadas.
-    EXEC(N'UPDATE dbo.Libros SET ISBN = N''SIN-ISBN'' WHERE ISBN IS NULL OR LTRIM(RTRIM(ISBN)) = N'''';');
-    EXEC(N'UPDATE dbo.Libros SET Categoria = N''Sin categoría'' WHERE Categoria IS NULL OR LTRIM(RTRIM(Categoria)) = N'''';');
-END;
-
 IF OBJECT_ID(N'dbo.CuentasAcceso', N'U') IS NULL
 BEGIN
     CREATE TABLE dbo.CuentasAcceso (
@@ -88,16 +60,6 @@ BEGIN
         CONSTRAINT CK_Solicitudes_Stock CHECK (StockSolicitado BETWEEN 1 AND 10000),
         CONSTRAINT CK_Solicitudes_Estado CHECK (Estado IN (N'Pendiente', N'Aceptada', N'Rechazada'))
     );
-END;
-
-IF OBJECT_ID(N'dbo.Solicitudes', N'U') IS NOT NULL
-BEGIN
-    IF COL_LENGTH(N'dbo.Solicitudes', N'ISBN') IS NULL
-        ALTER TABLE dbo.Solicitudes ADD ISBN NVARCHAR(20) NULL;
-    IF COL_LENGTH(N'dbo.Solicitudes', N'Categoria') IS NULL
-        ALTER TABLE dbo.Solicitudes ADD Categoria NVARCHAR(60) NULL;
-    EXEC(N'UPDATE dbo.Solicitudes SET ISBN = N''SIN-ISBN'' WHERE ISBN IS NULL OR LTRIM(RTRIM(ISBN)) = N'''';');
-    EXEC(N'UPDATE dbo.Solicitudes SET Categoria = N''Sin categoría'' WHERE Categoria IS NULL OR LTRIM(RTRIM(Categoria)) = N'''';');
 END;
 
 IF OBJECT_ID(N'dbo.PrestamosBiblioteca', N'U') IS NULL
