@@ -31,6 +31,14 @@ Si LocalDB no inicia automáticamente, abre una consola de desarrollador y ejecu
 
 El acceso a datos se realiza desde `Data/BibliotecaRepositorio.cs` mediante `Data/BibliotecaContext.cs`. Las entidades actuales son `LibroModel` y `UsuarioModel`.
 
+## Arquitectura en tres capas
+
+- **Presentación (ASP.NET MVC):** `Controllers`, `Views` y formularios/modelos de pantalla. Los controladores reciben solicitudes web, aplican autorización y preparan las respuestas.
+- **Lógica de negocio:** `Negocio`. `LibroServicio`, `UsuarioServicio`, `PrestamoServicio`, `SolicitudServicio` y `CuentaServicio` concentran las reglas y coordinan los casos de uso.
+- **Acceso a datos:** `Data`. `BibliotecaContext` y los repositorios consultan o guardan información en SQL Server.
+
+La dependencia va desde Presentación hacia Negocio y desde Negocio hacia Acceso a datos. Las capas están organizadas como carpetas dentro del proyecto MVC para conservar la configuración actual de Visual Studio.
+
 ## Inicio de sesión y permisos
 
 - Abre `/Account/Login`. Si todavía no existe una cuenta administradora, usa el enlace para crear el primer administrador. Esa opción se bloquea después de crear la cuenta.

@@ -1,5 +1,5 @@
 using System.Web.Mvc;
-using ProyectoBiblioteca.Data;
+using ProyectoBiblioteca.Negocio;
 
 namespace ProyectoBiblioteca.Controllers
 {
@@ -9,12 +9,12 @@ namespace ProyectoBiblioteca.Controllers
         [Authorize(Roles = "Admin")]
         public ActionResult Index()
         {
-            return View(PrestamosRepositorio.ListarActuales());
+            return View(PrestamoServicio.ListarActuales());
         }
 
         public ActionResult MiHistorial()
         {
-            return View(PrestamosRepositorio.ListarHistorial(User.Identity.Name));
+            return View(PrestamoServicio.ListarHistorial(User.Identity.Name));
         }
 
         [HttpPost]
@@ -22,7 +22,7 @@ namespace ProyectoBiblioteca.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Devolver(int id)
         {
-            if (PrestamosRepositorio.Devolver(id))
+            if (PrestamoServicio.Devolver(id))
                 TempData["Ok"] = "Devolución registrada y disponibilidad actualizada.";
             else
                 TempData["Error"] = "El préstamo ya fue devuelto o no existe.";

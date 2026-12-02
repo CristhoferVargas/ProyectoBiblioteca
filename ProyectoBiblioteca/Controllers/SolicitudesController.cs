@@ -1,5 +1,5 @@
 using System.Web.Mvc;
-using ProyectoBiblioteca.Data;
+using ProyectoBiblioteca.Negocio;
 
 namespace ProyectoBiblioteca.Controllers
 {
@@ -8,14 +8,14 @@ namespace ProyectoBiblioteca.Controllers
     {
         public ActionResult Index()
         {
-            return View(SolicitudesRepositorio.Listar());
+            return View(SolicitudServicio.Listar());
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult Aceptar(int id)
         {
-            if (SolicitudesRepositorio.Aceptar(id))
+            if (SolicitudServicio.Aceptar(id))
                 TempData["Ok"] = "Solicitud aceptada y libro agregado al inventario.";
             else
                 TempData["Error"] = "La solicitud ya fue atendida o no existe.";
@@ -27,7 +27,7 @@ namespace ProyectoBiblioteca.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Rechazar(int id)
         {
-            if (SolicitudesRepositorio.Rechazar(id))
+            if (SolicitudServicio.Rechazar(id))
                 TempData["Ok"] = "Solicitud rechazada.";
             else
                 TempData["Error"] = "La solicitud ya fue atendida o no existe.";

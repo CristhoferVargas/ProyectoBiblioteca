@@ -2,7 +2,7 @@ using System;
 using System.Web;
 using System.Web.Mvc;
 using System.Web.Security;
-using ProyectoBiblioteca.Data;
+using ProyectoBiblioteca.Negocio;
 using ProyectoBiblioteca.Models;
 
 namespace ProyectoBiblioteca.Controllers
@@ -14,7 +14,7 @@ namespace ProyectoBiblioteca.Controllers
         public ActionResult Login(string returnUrl)
         {
             ViewBag.ReturnUrl = returnUrl;
-            ViewBag.HayAdministrador = CuentasRepositorio.HayAdministrador();
+            ViewBag.HayAdministrador = CuentaServicio.HayAdministrador();
             return View(new LoginModel());
         }
 
@@ -24,17 +24,17 @@ namespace ProyectoBiblioteca.Controllers
         public ActionResult Login(LoginModel model, string returnUrl)
         {
             ViewBag.ReturnUrl = returnUrl;
-            ViewBag.HayAdministrador = CuentasRepositorio.HayAdministrador();
+            ViewBag.HayAdministrador = CuentaServicio.HayAdministrador();
             if (!ModelState.IsValid) return View(model);
 
             string rol;
-            var resultado = CuentasRepositorio.ValidarCredenciales(model.Usuario.Trim(), model.Password, out rol);
-            if (resultado == ResultadoValidacionLogin.UsuarioIncorrecto)
+            var resultado = CuentaServicio.ValidarCredenciales(model.Usuario.Trim(), model.Password, out rol);
+            if (resultado == ResultadoLogin.UsuarioIncorrecto)
             {
                 ModelState.AddModelError("Usuario", "El usuario o la cédula no está registrado.");
                 return View(model);
             }
-            if (resultado == ResultadoValidacionLogin.ContrasenaIncorrecta)
+            if (resultado == ResultadoLogin.ContrasenaIncorrecta)
             {
                 ModelState.AddModelError("Password", "La contraseña es incorrecta.");
                 return View(model);
@@ -49,7 +49,7 @@ namespace ProyectoBiblioteca.Controllers
         [HttpGet]
         public ActionResult InicializarAdmin()
         {
-            if (CuentasRepositorio.HayAdministrador()) return RedirectToAction("Login");
+            if (CuentaServicio.HayAdministrador()) return RedirectToAction("Login");
             return View(new CrearAdminModel());
         }
 
@@ -58,10 +58,10 @@ namespace ProyectoBiblioteca.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult InicializarAdmin(CrearAdminModel model)
         {
-            if (CuentasRepositorio.HayAdministrador()) return RedirectToAction("Login");
+            if (CuentaServicio.HayAdministrador()) return RedirectToAction("Login");
             if (!ModelState.IsValid) return View(model);
 
-            if (!CuentasRepositorio.CrearAdministrador(model.Usuario.Trim(), model.Password))
+            if (!CuentaServicio.CrearAdministrador(model.Usuario.Trim(), model.Password))
                 return RedirectToAction("Login");
 
             EmitirCookie(model.Usuario.Trim(), "Admin");
@@ -83,14 +83,14 @@ namespace ProyectoBiblioteca.Controllers
         {
             if (!ModelState.IsValid) return View(model);
 
-            var resultado = CuentasRepositorio.CrearCuentaUsuario(model);
-            if (resultado == ResultadoCrearCuentaUsuario.CuentaExistente)
+            var resultado = CuentaServicio.CrearCuentaUsuario(model);
+            if (resultado == ResultadoAltaCuenta.CuentaExistente)
             {
                 ModelState.AddModelError("Cedula", "Esta cédula ya tiene una cuenta. Inicie sesión con ella o contacte al administrador si no recuerda la contraseña.");
                 return View(model);
             }
 
-            EmitirCookie(CuentasRepositorio.NormalizarCedula(model.Cedula), "Usuario");
+            EmitirCookie(CuentaServicio.NormalizarCedula(model.Cedula), "Usuario");
             TempData["Ok"] = "Cuenta creada correctamente.";
             return RedirectToAction("Index", "Libros");
         }

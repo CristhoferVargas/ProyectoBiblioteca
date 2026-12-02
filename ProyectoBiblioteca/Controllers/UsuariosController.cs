@@ -1,5 +1,5 @@
 using System.Web.Mvc;
-using ProyectoBiblioteca.Data;
+using ProyectoBiblioteca.Negocio;
 using ProyectoBiblioteca.Models;
 using System.Collections.Generic;
 
@@ -12,7 +12,7 @@ namespace ProyectoBiblioteca.Controllers
         // Ver Usuarios
         public ActionResult Index()
         {
-            return View(BibliotecaRepositorio.ListarUsuarios());
+            return View(UsuarioServicio.Listar());
         }
 
         // Registrar Usuario
@@ -33,7 +33,7 @@ namespace ProyectoBiblioteca.Controllers
                 return View(model);
             }
 
-            if (!BibliotecaRepositorio.AgregarUsuario(model))
+            if (!UsuarioServicio.Agregar(model))
             {
                 ModelState.AddModelError("Cedula", "Ya existe un usuario con esa cédula.");
                 CargarTiposUsuario(model.TipoUsuario);
@@ -47,7 +47,7 @@ namespace ProyectoBiblioteca.Controllers
         [HttpGet]
         public ActionResult Editar(int id)
         {
-            var usuario = BibliotecaRepositorio.ObtenerUsuario(id);
+            var usuario = UsuarioServicio.Obtener(id);
             if (usuario == null)
             {
                 TempData["Error"] = "No se encontró el usuario que desea editar.";
@@ -68,9 +68,9 @@ namespace ProyectoBiblioteca.Controllers
                 return View(model);
             }
 
-            if (!BibliotecaRepositorio.ActualizarUsuario(model))
+            if (!UsuarioServicio.Actualizar(model))
             {
-                if (BibliotecaRepositorio.ObtenerUsuario(model.Id) == null)
+                if (UsuarioServicio.Obtener(model.Id) == null)
                 {
                     TempData["Error"] = "No se encontró el usuario que desea actualizar.";
                     return RedirectToAction("Index");
@@ -89,7 +89,7 @@ namespace ProyectoBiblioteca.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Eliminar(int id)
         {
-            if (!BibliotecaRepositorio.EliminarUsuario(id))
+            if (!UsuarioServicio.Eliminar(id))
                 TempData["Error"] = "No se encontró el usuario que desea eliminar.";
             else
                 TempData["Ok"] = "Usuario eliminado correctamente.";

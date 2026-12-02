@@ -138,6 +138,11 @@
     <Compile Include="Data\EsquemaSeguridad.cs" />
     <Compile Include="Data\SolicitudesRepositorio.cs" />
     <Compile Include="Data\PrestamosRepositorio.cs" />
+    <Compile Include="Negocio\CuentaServicio.cs" />
+    <Compile Include="Negocio\LibroServicio.cs" />
+    <Compile Include="Negocio\PrestamoServicio.cs" />
+    <Compile Include="Negocio\SolicitudServicio.cs" />
+    <Compile Include="Negocio\UsuarioServicio.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
