@@ -1,4 +1,5 @@
 @using System.Linq
+@using System.Collections.Generic
 @model IEnumerable<ProyectoBiblioteca.Models.PrestamoActualModel>
 @{
     ViewBag.Title = "Préstamos actuales";
@@ -6,6 +7,14 @@
 
 <section class="view-section activo">
     <h3 style="margin-bottom: 15px; color: #2B7BB9;">Préstamos actuales</h3>
+    @using (Html.BeginForm("Index", "Prestamos", FormMethod.Get, new { @class = "filtros-busqueda" }))
+    {
+        @Html.TextBox("buscar", (string)ViewBag.Buscar, new { @class = "form-control", type = "search", placeholder = "Escribe para buscar" })
+        <label for="buscarPor">Buscar por:</label>
+        @Html.DropDownList("buscarPor", (IEnumerable<SelectListItem>)ViewBag.CamposBusqueda, new { @class = "form-control" })
+        <button type="submit" class="btn-accion">Buscar</button>
+        <a href="@Url.Action("Index", "Prestamos")" class="btn-accion btn-limpiar">Limpiar</a>
+    }
     <table class="tabla-usuarios">
         <thead>
             <tr>
@@ -22,7 +31,7 @@
         <tbody>
             @if (!Model.Any())
             {
-                <tr><td colspan="8">No hay préstamos actuales.</td></tr>
+                <tr><td colspan="8">No se encontraron préstamos actuales con esos criterios.</td></tr>
             }
             else
             {

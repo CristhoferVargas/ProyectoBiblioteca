@@ -48,5 +48,6 @@ La dependencia va desde Presentación hacia Negocio y desde Negocio hacia Acceso
 - Al registrar un préstamo se pueden agregar varios libros al carrito, indicar la cantidad por libro y escoger un plazo (1 día, 5 días, 1 semana o 1 mes). Se guardan fechas y horas en `PrestamosBiblioteca` y se descuenta la disponibilidad; el administrador consulta los préstamos activos y registra devoluciones desde **Préstamos actuales**.
 - Cada usuario autenticado puede consultar su propio historial de préstamos, con fechas, cantidades y estado, desde **Mi historial de préstamos**.
 - El catálogo también incluye ISBN y categoría, con búsqueda por título, autor, ISBN o categoría, filtros por autor/categoría y orden por disponibilidad o popularidad. Al iniciar la aplicación se agregan 20 títulos de demostración si su ISBN aún no está en la base.
+- Las pantallas administrativas de préstamos actuales y usuarios permiten buscar por todos sus campos o seleccionar un campo concreto.
 - Las contraseñas se guardan como derivaciones PBKDF2-SHA256 con sal aleatoria. Los permisos se validan también en las acciones del servidor.
 - Las cuentas se guardan en `CuentasAcceso`. Las propuestas de libros se guardan en `Solicitudes`; al aceptarlas, el libro se crea en el inventario en la misma transacción.

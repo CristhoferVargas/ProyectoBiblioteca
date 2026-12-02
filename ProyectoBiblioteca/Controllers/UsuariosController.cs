@@ -10,9 +10,13 @@ namespace ProyectoBiblioteca.Controllers
     public class UsuariosController : Controller
     {
         // Ver Usuarios
-        public ActionResult Index()
+        public ActionResult Index(string buscar, string buscarPor)
         {
-            return View(UsuarioServicio.Listar());
+            string campoSeleccionado = buscarPor ?? "todos";
+            ViewBag.Buscar = buscar;
+            ViewBag.BuscarPor = campoSeleccionado;
+            ViewBag.CamposBusqueda = CamposBusquedaUsuario(campoSeleccionado);
+            return View(UsuarioServicio.Listar(buscar, campoSeleccionado));
         }
 
         // Registrar Usuario
@@ -101,6 +105,19 @@ namespace ProyectoBiblioteca.Controllers
         {
             ViewBag.TiposUsuario = new SelectList(
                 new List<string> { "Estudiante", "Profesor" }, seleccionado);
+        }
+
+        private static IEnumerable<SelectListItem> CamposBusquedaUsuario(string seleccionado)
+        {
+            return new[]
+            {
+                new SelectListItem { Text = "Todos los campos", Value = "todos", Selected = seleccionado == "todos" },
+                new SelectListItem { Text = "Nombre", Value = "nombre", Selected = seleccionado == "nombre" },
+                new SelectListItem { Text = "Cédula", Value = "cedula", Selected = seleccionado == "cedula" },
+                new SelectListItem { Text = "Correo", Value = "correo", Selected = seleccionado == "correo" },
+                new SelectListItem { Text = "Tipo de usuario", Value = "tipo", Selected = seleccionado == "tipo" },
+                new SelectListItem { Text = "Estado", Value = "estado", Selected = seleccionado == "estado" }
+            };
         }
     }
 }

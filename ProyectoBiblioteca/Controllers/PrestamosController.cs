@@ -1,4 +1,5 @@
 using System.Web.Mvc;
+using System.Collections.Generic;
 using ProyectoBiblioteca.Negocio;
 
 namespace ProyectoBiblioteca.Controllers
@@ -7,9 +8,13 @@ namespace ProyectoBiblioteca.Controllers
     public class PrestamosController : Controller
     {
         [Authorize(Roles = "Admin")]
-        public ActionResult Index()
+        public ActionResult Index(string buscar, string buscarPor)
         {
-            return View(PrestamoServicio.ListarActuales());
+            string campoSeleccionado = buscarPor ?? "todos";
+            ViewBag.Buscar = buscar;
+            ViewBag.BuscarPor = campoSeleccionado;
+            ViewBag.CamposBusqueda = CamposBusquedaPrestamo(campoSeleccionado);
+            return View(PrestamoServicio.ListarActuales(buscar, campoSeleccionado));
         }
 
         public ActionResult MiHistorial()
@@ -28,6 +33,17 @@ namespace ProyectoBiblioteca.Controllers
                 TempData["Error"] = "El préstamo ya fue devuelto o no existe.";
 
             return RedirectToAction("Index");
+        }
+
+        private static IEnumerable<SelectListItem> CamposBusquedaPrestamo(string seleccionado)
+        {
+            return new[]
+            {
+                new SelectListItem { Text = "Todos los campos", Value = "todos", Selected = seleccionado == "todos" },
+                new SelectListItem { Text = "Libro", Value = "libro", Selected = seleccionado == "libro" },
+                new SelectListItem { Text = "Autor", Value = "autor", Selected = seleccionado == "autor" },
+                new SelectListItem { Text = "Usuario", Value = "usuario", Selected = seleccionado == "usuario" }
+            };
         }
     }
 }

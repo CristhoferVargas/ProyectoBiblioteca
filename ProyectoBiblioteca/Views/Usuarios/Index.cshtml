@@ -1,3 +1,5 @@
+@using System.Linq
+@using System.Collections.Generic
 @model IEnumerable<ProyectoBiblioteca.Models.UsuarioModel>
 @{
     ViewBag.Title = "Directorio: Usuarios Registrados";
@@ -5,6 +7,14 @@
 
 <section class="view-section activo">
     <h3 style="margin-bottom: 15px; color: #2B7BB9;">Directorio de Lectores</h3>
+    @using (Html.BeginForm("Index", "Usuarios", FormMethod.Get, new { @class = "filtros-busqueda" }))
+    {
+        @Html.TextBox("buscar", (string)ViewBag.Buscar, new { @class = "form-control", type = "search", placeholder = "Escribe para buscar" })
+        <label for="buscarPor">Buscar por:</label>
+        @Html.DropDownList("buscarPor", (IEnumerable<SelectListItem>)ViewBag.CamposBusqueda, new { @class = "form-control" })
+        <button type="submit" class="btn-accion">Buscar</button>
+        <a href="@Url.Action("Index", "Usuarios")" class="btn-accion btn-limpiar">Limpiar</a>
+    }
     <table class="tabla-usuarios">
         <thead>
             <tr>
@@ -17,31 +27,38 @@
             </tr>
         </thead>
         <tbody>
-            @foreach (var u in Model)
+            @if (!Model.Any())
             {
-                <tr>
-                    <td>@u.Cedula</td>
-                    <td>@u.Nombre</td>
-                    <td>@u.Correo</td>
-                    <td>@u.TipoUsuario</td>
-                    <td>
-                        @if (u.Estado == "Nuevo Usuario")
-                        {
-                            <span class="badge-nuevo">Nuevo Usuario</span>
-                        }
-                        else
-                        {
-                            <text>@u.Estado</text>
-                        }
-                    </td>
-                    <td>
-                        @Html.ActionLink("Editar", "Editar", "Usuarios", new { id = u.Id }, new { @class = "btn-accion btn-accion-tabla" })
-                        <form action="@Url.Action("Eliminar", "Usuarios", new { id = u.Id })" method="post" onsubmit="return confirm('¿Seguro que desea eliminar este usuario?');">
-                            @Html.AntiForgeryToken()
-                            <button type="submit" class="btn-accion btn-accion-tabla">Eliminar</button>
-                        </form>
-                    </td>
-                </tr>
+                <tr><td colspan="6">No se encontraron usuarios con esos criterios.</td></tr>
+            }
+            else
+            {
+                foreach (var u in Model)
+                {
+                    <tr>
+                        <td>@u.Cedula</td>
+                        <td>@u.Nombre</td>
+                        <td>@u.Correo</td>
+                        <td>@u.TipoUsuario</td>
+                        <td>
+                            @if (u.Estado == "Nuevo Usuario")
+                            {
+                                <span class="badge-nuevo">Nuevo Usuario</span>
+                            }
+                            else
+                            {
+                                <text>@u.Estado</text>
+                            }
+                        </td>
+                        <td>
+                            @Html.ActionLink("Editar", "Editar", "Usuarios", new { id = u.Id }, new { @class = "btn-accion btn-accion-tabla" })
+                            <form action="@Url.Action("Eliminar", "Usuarios", new { id = u.Id })" method="post" onsubmit="return confirm('¿Seguro que desea eliminar este usuario?');">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn-accion btn-accion-tabla">Eliminar</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
             }
         </tbody>
     </table>
